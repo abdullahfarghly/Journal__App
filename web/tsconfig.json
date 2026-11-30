@@ -14,7 +14,8 @@
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",
-    "../shared/edition.ts"
+    "../shared/edition.ts",
+    "../shared/geo.ts"
   ],
   "exclude": [
     "src/**/*.test.ts"

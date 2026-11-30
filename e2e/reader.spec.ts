@@ -138,3 +138,111 @@ test('settings can be changed and cancelled', async ({ page }) => {
   await page.getByRole('button', { name: 'رجوع من غير تغيير' }).click();
   await expect(page.getByRole('navigation', { name: 'أقسام العدد' })).toBeVisible();
 });
+
+test('radio: the dial changes station by key and drag, a program item plays, back returns', async ({ page }) => {
+  await withPrefs(page, { template: 'radio', topics: null, minutes: 30 });
+  await page.goto('/');
+  const dial = page.getByRole('slider', { name: 'مؤشر الأقسام' });
+  await expect(dial).toHaveAttribute('aria-valuetext', 'سياسة');
+  await expect(page.locator('#r-h')).toHaveText('ستارمر يلتقي بايدن في أول أسبوع له بالحكومة');
+  await noSideScroll(page);
+
+  await dial.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(dial).toHaveAttribute('aria-valuetext', 'رياضة');
+  await expect(dial).toBeFocused();
+  await expect(page).toHaveURL(/station=sport&play=sport-1/);
+  await page.keyboard.press('End');
+  await expect(dial).toHaveAttribute('aria-valuetext', 'ثقافة');
+  await expect(page.locator('.prog-end')).toContainText('دي آخر محطة');
+
+  // Drag the scale one station to the right (towards the start, since stations run right to left).
+  const box = (await dial.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.move(box.x + box.width / 2 - 120, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(dial).not.toHaveAttribute('aria-valuetext', 'ثقافة');
+  const afterDrag = await dial.getAttribute('aria-valuetext');
+
+  await page.locator('.prog').nth(1).click();
+  await expect(page.locator('.prog').nth(1)).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('#r-h')).toBeFocused();
+  await expect(page).toHaveURL(/play=/);
+  await page.goBack();
+  await expect(page.locator('.prog').first()).toHaveAttribute('aria-current', 'true');
+  await expect(dial).toHaveAttribute('aria-valuetext', afterDrag!);
+  await page.goBack();
+  await expect(dial).toHaveAttribute('aria-valuetext', 'ثقافة');
+
+  await page.getByRole('button', { name: /ارجع لأول محطة/ }).click();
+  await expect(dial).toHaveAttribute('aria-valuetext', 'سياسة');
+});
+
+test('radio: the source link and photo credits are safe and present', async ({ page }) => {
+  await withPrefs(page, { template: 'radio', topics: null, minutes: 30 });
+  await page.goto('/?station=politics');
+  const link = page.locator('a.full-link');
+  await expect(link).toHaveAttribute('href', /^https:\/\//);
+  await expect(link).toHaveAttribute('rel', /noopener/);
+  await expect(page.locator('.cap')).toContainText('الصورة:');
+  await page.goto('/?station=economy');
+  await expect(page.locator('.testcard')).toBeVisible();
+});
+
+test('atlas: pins open a sheet of that place, Escape and back close it and return focus', async ({ page }) => {
+  await withPrefs(page, { template: 'atlas', topics: null, minutes: 30 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'أطلس الصبح' })).toBeVisible();
+  await noSideScroll(page);
+  await expect(page.locator('.pin').first()).toBeVisible();
+
+  const cairo = page.locator('.pin[data-place="cairo"], .pin.cluster', { hasText: 'القاهرة' }).first();
+  if (await cairo.evaluate(el => el.classList.contains('cluster'))) {
+    await cairo.click();
+  }
+  const pin = page.locator('.pin[data-place="cairo"]');
+  await pin.click();
+  const sheet = page.getByRole('dialog');
+  await expect(page.locator('#a-sh-h')).toHaveText('القاهرة');
+  await expect(page.locator('#a-sh-h')).toBeFocused();
+  await expect(sheet.locator('article.st')).toHaveCount(2);
+  await expect(sheet).toContainText('٣٠٫٠٤° ش');
+  await expect(page).toHaveURL(/place=cairo/);
+  await page.keyboard.press('Escape');
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(pin).toBeFocused();
+
+  await page.locator('#a-lead').click();
+  await expect(page.locator('#a-sh-h')).toHaveText('لندن ← واشنطن');
+  await page.goBack();
+  await expect(page.locator('.sheet')).toHaveClass(/off/);
+  await expect(page.locator('#a-lead')).toBeFocused();
+});
+
+test('atlas: stories with no confirmed place are listed, never guessed onto the map', async ({ page }) => {
+  await withPrefs(page, { template: 'atlas', topics: null, minutes: 30 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /بلا مكان مؤكد/ }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.locator('article.st')).toHaveCount(8);
+  await expect(sheet.locator('.nocoord').first()).toContainText('بلا إحداثيات');
+  await expect(sheet).toContainText('فيدين');
+  await page.getByRole('button', { name: 'الخريطة' }).click();
+  await expect(page.locator('.sheet')).toHaveClass(/off/);
+  // A deep link to an unknown place opens nothing.
+  await page.goto('/?place=atlantis');
+  await expect(page.locator('.sheet')).toHaveClass(/off/);
+});
+
+test('radio and atlas can be picked on the welcome screen', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('label.choice', { hasText: 'أطلس الصبح' }).click();
+  await page.getByRole('button', { name: 'ابدأ القراءة' }).click();
+  await expect(page.getByRole('heading', { name: 'أطلس الصبح' })).toBeVisible();
+  await page.locator('.a-settings').click();
+  await page.locator('label.choice', { hasText: 'إذاعة الصبح' }).click();
+  await page.getByRole('button', { name: 'احفظ' }).click();
+  await expect(page.getByRole('slider', { name: 'مؤشر الأقسام' })).toBeVisible();
+});

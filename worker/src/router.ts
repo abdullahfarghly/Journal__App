@@ -45,5 +45,5 @@ async function sendEdition(repo: EditionRepo, id: string): Promise<Response> {
   const loaded = await repo.load(id);
   if (!loaded) return fail(404, 'no_edition', 'Edition not found.');
   // A published edition never changes in place (corrections get a new revision), so it can be cached briefly.
-  return json(rowsToEdition(loaded.edition, loaded.items), 200, 'public, max-age=300');
+  return json(rowsToEdition(loaded.edition, loaded.items, loaded.places), 200, 'public, max-age=300');
 }
