@@ -1,5 +1,20 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "lib": ["ES2023", "DOM"], "types": ["node"], "noImplicitAny": false },
-  "include": ["shared/**/*.test.ts", "worker/src/**/*.test.ts"]
+  "compilerOptions": {
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
+    "noImplicitAny": false
+  },
+  "include": [
+    "shared/**/*.test.ts",
+    "worker/src/**/*.test.ts",
+    "web/src/lib/**/*.test.ts",
+    "e2e/**/*.ts",
+    "playwright.config.ts"
+  ]
 }

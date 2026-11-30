@@ -1,22 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { EditionDTO, EditionStatus } from '../../shared/edition.ts';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { EditionDTO } from '../../shared/edition.ts';
 import { loadLatestEdition, type LoadResult } from './api.ts';
+import { Masthead } from './components.tsx';
+import { planEdition, readingMinutes } from './lib/budget.ts';
+import { READY_TEMPLATES, browserStore, loadPrefs, savePrefs, type Prefs, type TemplateId } from './lib/prefs.ts';
+import { useUrlParams } from './lib/url.ts';
+import { Files } from './templates/Files.tsx';
+import { Focus } from './templates/Focus.tsx';
+import { Stream } from './templates/Stream.tsx';
+import { Welcome } from './Welcome.tsx';
 
-const STATUS_LABEL: Record<EditionStatus, string> = {
-  archive: 'عدد أرشيفي للتجربة',
-  complete: 'عدد اليوم',
-  partial: 'عدد اليوم (ناقص أقسام)',
-};
-
-const num = (n: number) => n.toLocaleString('ar-EG');
-
-function formatDate(date: string, timezone: string): string {
-  // Noon UTC keeps the calendar day stable in every time zone.
-  return new Intl.DateTimeFormat('ar-EG', { dateStyle: 'full', timeZone: timezone }).format(new Date(`${date}T12:00:00Z`));
-}
+const store = browserStore();
 
 export function App() {
   const [state, setState] = useState<LoadResult | { kind: 'loading' }>({ kind: 'loading' });
+  const [prefs, setPrefs] = useState<Prefs | null>(() => loadPrefs(store));
 
   const load = useCallback((signal?: AbortSignal) => {
     setState({ kind: 'loading' });
@@ -29,57 +27,68 @@ export function App() {
     return () => controller.abort();
   }, [load]);
 
-  return (
-    <main className="page">
-      <header className="masthead">
-        <h1>جورنال الصبح</h1>
-        <p className="note">هيكل المرحلة 1: القوالب الخمسة هتيجي في المرحلة 2.</p>
-      </header>
-      {state.kind === 'loading' && <p role="status">بنحمّل عدد النهارده…</p>}
-      {state.kind === 'empty' && <p role="status">لسه مفيش عدد منشور. شغّل <code>npm run db:reset</code> وجرّب تاني.</p>}
-      {state.kind === 'error' && (
+  if (state.kind === 'loading') return <Shell><p role="status">بنحمّل عدد النهارده…</p></Shell>;
+  if (state.kind === 'empty') return <Shell><p role="status">لسه مفيش عدد منشور. جرّب كمان شوية.</p></Shell>;
+  if (state.kind === 'error')
+    return (
+      <Shell>
         <div role="alert" className="problem">
           <p>{state.message}</p>
-          <button type="button" onClick={() => load()}>جرّب تاني</button>
+          <button type="button" onClick={() => load()}>
+            جرّب تاني
+          </button>
         </div>
-      )}
-      {state.kind === 'ok' && <Edition edition={state.edition} />}
+      </Shell>
+    );
+  return <Reader edition={state.edition} prefs={prefs} setPrefs={setPrefs} />;
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="shell">
+      <p className="welcome-brand">جورنال الصبح</p>
+      {children}
     </main>
   );
 }
 
-function Edition({ edition }: { edition: EditionDTO }) {
-  const [sectionId, setSectionId] = useState(edition.sections[0]?.id ?? '');
-  const section = edition.sections.find(s => s.id === sectionId) ?? edition.sections[0];
-  if (!section) return <p role="status">العدد ده فاضي.</p>;
-  const lead = section.stories.find(s => s.id === section.leadId) ?? section.stories[0]!;
-  const storyCount = edition.sections.reduce((n, s) => n + s.stories.length, 0);
+function Reader(props: { edition: EditionDTO; prefs: Prefs | null; setPrefs: (p: Prefs) => void }) {
+  const { params, go } = useUrlParams();
+  const settings = params.get('settings') === '1';
+
+  const choose = (next: Prefs) => {
+    savePrefs(store, next);
+    props.setPrefs(next);
+    go({}, { replace: settings });
+  };
+
+  if (!props.prefs || settings) {
+    return (
+      <Welcome
+        sections={props.edition.sections}
+        current={props.prefs}
+        onDone={choose}
+        onCancel={props.prefs ? () => history.back() : undefined}
+      />
+    );
+  }
+  // ?view=stream lets «قراءة العدد كامل» show the whole paper once, without changing the saved choice.
+  const view = params.get('view');
+  const template = (READY_TEMPLATES as readonly string[]).includes(view ?? '') ? (view as TemplateId) : props.prefs.template;
+  return <Paper edition={props.edition} prefs={props.prefs} template={template} onSettings={() => go({ settings: '1' })} onReadAll={() => go({ view: 'stream' })} />;
+}
+
+function Paper(props: { edition: EditionDTO; prefs: Prefs; template: TemplateId; onSettings: () => void; onReadAll: () => void }) {
+  const { edition, prefs, template } = props;
+  const plan = useMemo(() => planEdition(edition, prefs.topics, prefs.minutes), [edition, prefs.topics, prefs.minutes]);
+  const note = plan.usedAllTopics ? 'المواضيع اللي اخترتها مش في عدد النهارده، فبنعرض لك كل الأقسام.' : undefined;
 
   return (
-    <>
-      <p className="meta">
-        <span className={`badge badge-${edition.status}`}>{STATUS_LABEL[edition.status]}</span>{' '}
-        {formatDate(edition.date, edition.timezone)} · {num(edition.sections.length)} أقسام · {num(storyCount)} خبر
-      </p>
-      <nav aria-label="الأقسام" className="sections">
-        {edition.sections.map(s => (
-          <button key={s.id} type="button" aria-pressed={s.id === section.id} onClick={() => setSectionId(s.id)}>
-            {s.title}
-          </button>
-        ))}
-      </nav>
-      <article className="story" aria-labelledby="lead-headline">
-        <p className="kicker">{section.title} · الخبر الرئيسي من {num(section.stories.length)}</p>
-        <h2 id="lead-headline">{lead.headline}</h2>
-        <p className="summary">{lead.summary}</p>
-        <p className="source">
-          المصدر: {lead.publisher}
-          {lead.place ? ` · ${lead.place}` : ''}
-        </p>
-        <a className="read-more" href={lead.sourceUrl} target="_blank" rel="noopener noreferrer">
-          اقرأ الخبر كاملًا
-        </a>
-      </article>
-    </>
+    <main className={`paper t-${template}`}>
+      <Masthead edition={edition} minutes={readingMinutes(plan.storyCount)} onSettings={props.onSettings} note={note} />
+      {template === 'stream' && <Stream edition={plan.edition} onSettings={props.onSettings} />}
+      {template === 'files' && <Files edition={plan.edition} onReadAll={props.onReadAll} />}
+      {template === 'focus' && <Focus edition={plan.edition} onSettings={props.onSettings} />}
+    </main>
   );
 }

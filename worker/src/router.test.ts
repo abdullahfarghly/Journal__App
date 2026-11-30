@@ -6,7 +6,8 @@ import type { EditionRepo, ItemRow } from './editions.ts';
 const item = (over: Partial<ItemRow>): ItemRow => ({
   topic_id: 'ai', topic_title: 'الذكاء الاصطناعي', topic_position: 0, position: 0, is_lead: 0,
   brief_id: 'b1', article_id: 'a1', headline: 'عنوان', summary: 'ملخص قصير', canonical_url: 'https://example.com/a1',
-  publisher: 'ناشر', place: null, region: null, published_at: null, ...over,
+  publisher: 'ناشر', place: null, region: null, published_at: null,
+  image_src: null, image_alt: null, image_caption: null, image_width: null, image_height: null, image_credits_json: null, ...over,
 });
 
 const repo = (items: ItemRow[]): EditionRepo => ({
@@ -50,4 +51,17 @@ test('clear errors for missing data and bad input', async () => {
   assert.equal((await get('/api/editions/latest', empty, 'POST')).status, 405);
   assert.equal((await get('/api/whatever', empty)).status, 404);
   assert.deepEqual(await (await get('/api/health', empty)).json(), { ok: true });
+});
+
+test('a story image is sent only with its credits', async () => {
+  const withImage = item({
+    image_src: '/photos/a1.jpg', image_alt: 'وصف', image_width: 1200, image_height: 800,
+    image_credits_json: JSON.stringify([{ text: 'مصور', href: 'https://example.com/p' }]),
+  });
+  const body: any = await (await get('/api/editions/latest', repo([withImage]))).json();
+  assert.equal(body.sections[0].stories[0].image.src, '/photos/a1.jpg');
+
+  const broken = item({ image_src: '/photos/a1.jpg', image_alt: 'وصف', image_width: 1, image_height: 1, image_credits_json: '{oops' });
+  const body2: any = await (await get('/api/editions/latest', repo([broken]))).json();
+  assert.equal(body2.sections[0].stories[0].image, undefined);
 });

@@ -1,4 +1,4 @@
-import { parseEdition, type EditionDTO, type EditionStatus } from '../../shared/edition.ts';
+import { parseEdition, type EditionDTO, type EditionStatus, type StoryDTO } from '../../shared/edition.ts';
 
 /** What the database gives us for one edition: a header row plus its items in order. */
 export interface EditionRow {
@@ -23,6 +23,31 @@ export interface ItemRow {
   place: string | null;
   region: string | null;
   published_at: string | null;
+  image_src: string | null;
+  image_alt: string | null;
+  image_caption: string | null;
+  image_width: number | null;
+  image_height: number | null;
+  image_credits_json: string | null;
+}
+
+function imageFrom(item: ItemRow): StoryDTO['image'] | undefined {
+  if (!item.image_src || !item.image_credits_json) return undefined;
+  let credits: unknown;
+  try {
+    credits = JSON.parse(item.image_credits_json);
+  } catch {
+    return undefined;
+  }
+  // parseEdition checks every field below before the edition leaves the server.
+  return {
+    src: item.image_src,
+    alt: item.image_alt ?? '',
+    width: item.image_width ?? 0,
+    height: item.image_height ?? 0,
+    credits: credits as { text: string; href: string }[],
+    ...(item.image_caption ? { caption: item.image_caption } : {}),
+  };
 }
 
 export interface EditionRepo {
@@ -42,6 +67,7 @@ export function rowsToEdition(edition: EditionRow, items: ItemRow[]): EditionDTO
     }
     const storyId = item.article_id;
     if (item.is_lead) section.leadId = storyId;
+    const image = imageFrom(item);
     section.stories.push({
       id: storyId,
       headline: item.headline,
@@ -51,6 +77,7 @@ export function rowsToEdition(edition: EditionRow, items: ItemRow[]): EditionDTO
       ...(item.place ? { place: item.place } : {}),
       ...(item.region ? { region: item.region as 'eg' | 'me' | 'world' } : {}),
       ...(item.published_at ? { publishedAt: item.published_at } : {}),
+      ...(image ? { image } : {}),
     });
   }
   for (const section of sections) if (!section.leadId) section.leadId = section.stories[0]?.id ?? '';
@@ -103,12 +130,15 @@ export function d1EditionRepo(db: SqlDb): EditionRepo {
         .prepare(
           `SELECT ei.topic_id, t.title_ar AS topic_title, s.position * 1000 + t.position AS topic_position,
                   ei.position, ei.is_lead, b.id AS brief_id, a.id AS article_id, b.headline, b.summary,
-                  a.canonical_url, a.publisher, a.place, a.region, a.published_at
+                  a.canonical_url, a.publisher, a.place, a.region, a.published_at,
+                  img.src AS image_src, img.alt AS image_alt, img.caption AS image_caption,
+                  img.width AS image_width, img.height AS image_height, img.credits_json AS image_credits_json
            FROM edition_items ei
            JOIN topics t ON t.id = ei.topic_id
            JOIN sections s ON s.id = t.section_id
            JOIN briefs b ON b.id = ei.brief_id AND b.status = 'ok'
            JOIN articles a ON a.id = b.article_id
+           LEFT JOIN article_images img ON img.article_id = a.id AND img.rights = 'allowed'
            WHERE ei.edition_id = ?1`,
         )
         .bind(id)

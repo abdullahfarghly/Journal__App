@@ -1,0 +1,73 @@
+{
+  "note": "Archive photos for the design fixture: licensed or press images, credits from the approved reference.",
+  "photos": {
+    "politics-1": {
+      "src": "/photos/politics-1.jpg",
+      "alt": "جو بايدن وكير ستارمر يجلسان مع الوفدين في المكتب البيضاوي.",
+      "caption": "كير ستارمر في أول لقاء له مع جو بايدن بصفته رئيسًا للوزراء، في البيت الأبيض يوم ١٠ يوليو.",
+      "width": 1200,
+      "height": 800,
+      "credits": [
+        {
+          "href": "https://www.flickr.com/photos/191819781@N02/53848821031/",
+          "text": "Adam Schultz / The White House"
+        },
+        {
+          "href": "https://commons.wikimedia.org/wiki/File:President_Joe_Biden_hosts_a_bilateral_meeting_with_Keir_Starmer_in_the_Oval_Office_(53848821031).jpg",
+          "text": "ملكية عامة في الولايات المتحدة"
+        }
+      ]
+    },
+    "sport-1": {
+      "src": "/photos/sport-1.jpg",
+      "alt": "مشجّعون يرتدون قمصان إسبانيا ويرفعون علمها في فرانكفورت.",
+      "caption": "مشجّعو إسبانيا في منطقة الجماهير بفرانكفورت مساء نهائي أوروبا، ١٤ يوليو.",
+      "width": 1200,
+      "height": 900,
+      "credits": [
+        {
+          "href": "https://commons.wikimedia.org/wiki/File:Fan_Zone_Mainufer,_Frankfurt_am_Main_(P1190142).jpg",
+          "text": "Matti Blume / Wikimedia Commons"
+        },
+        {
+          "href": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "text": "CC BY-SA 4.0"
+        }
+      ]
+    },
+    "space-1": {
+      "src": "/photos/space-1.jpg",
+      "alt": "مجرة تلمع على هيئة بطريق إلى يمين مجرة صغيرة بيضاوية مضيئة.",
+      "caption": "«البطريق» إلى اليمين و«البيضة» إلى اليسار في صورة تلسكوب جيمس ويب المنشورة يوم ١٢ يوليو.",
+      "width": 716,
+      "height": 1000,
+      "credits": [
+        {
+          "href": "https://esawebb.org/images/weic2420a/",
+          "text": "NASA, ESA, CSA, STScI"
+        },
+        {
+          "href": "https://creativecommons.org/licenses/by/4.0/",
+          "text": "CC BY 4.0"
+        }
+      ]
+    },
+    "tech-1": {
+      "src": "/photos/tech-1.jpg",
+      "alt": "رئيس قطاع الهواتف في سامسونج يحمل الهاتفين أمام صورة كبيرة لهما في مؤتمر باريس.",
+      "caption": "تي إم روه يعرض هاتفي «فولد ٦» و«فليب ٦» على منصة سامسونج في باريس، ١٠ يوليو.",
+      "width": 1000,
+      "height": 680,
+      "credits": [
+        {
+          "href": "https://news.samsung.com/medialibrary/kr/photo/57521",
+          "text": "Samsung Electronics / Samsung Newsroom"
+        },
+        {
+          "href": "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%89%B4%EC%8A%A4%EB%A3%B8-%EC%BD%98%ED%85%90%EC%B8%A0-%EC%9D%B4%EC%9A%A9%EC%97%90-%EB%8C%80%ED%95%9C-%EC%95%88%EB%82%B4",
+          "text": "صورة صحفية من سامسونج"
+        }
+      ]
+    }
+  }
+}

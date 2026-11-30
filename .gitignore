@@ -5,3 +5,5 @@ db/seed/*.sql
 .dev.vars
 .env
 *.log
+test-results/
+playwright-report/
