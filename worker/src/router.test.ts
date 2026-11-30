@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleApi } from './router.ts';
-import type { EditionRepo, ItemRow } from './editions.ts';
+import type { EditionRepo, ItemRow, PlaceRow } from './editions.ts';
 
 const item = (over: Partial<ItemRow>): ItemRow => ({
   topic_id: 'ai', topic_title: 'الذكاء الاصطناعي', topic_position: 0, position: 0, is_lead: 0,
@@ -10,11 +10,11 @@ const item = (over: Partial<ItemRow>): ItemRow => ({
   image_src: null, image_alt: null, image_caption: null, image_width: null, image_height: null, image_credits_json: null, ...over,
 });
 
-const repo = (items: ItemRow[]): EditionRepo => ({
+const repo = (items: ItemRow[], places: PlaceRow[] = []): EditionRepo => ({
   latestId: async market => (market === 'eg' ? 'eg-2026-12-01' : null),
   load: async id =>
     id === 'eg-2026-12-01'
-      ? { edition: { id, local_date: '2026-12-01', timezone: 'Africa/Cairo', status: 'complete' }, items }
+      ? { edition: { id, local_date: '2026-12-01', timezone: 'Africa/Cairo', status: 'complete' }, items, places }
       : null,
 });
 
@@ -64,4 +64,16 @@ test('a story image is sent only with its credits', async () => {
   const broken = item({ image_src: '/photos/a1.jpg', image_alt: 'وصف', image_width: 1, image_height: 1, image_credits_json: '{oops' });
   const body2: any = await (await get('/api/editions/latest', repo([broken]))).json();
   assert.equal(body2.sections[0].stories[0].image, undefined);
+});
+
+test('a place pin is sent only when the story text names it', async () => {
+  const story = item({ headline: 'اجتماع في القاهرة', summary: 'ملخص قصير' });
+  const cairo: PlaceRow = { article_id: 'a1', place_id: 'cairo', name_ar: 'القاهرة', kind: 'city', lat: 30.04, lon: 31.24, mention: 'القاهرة', position: 0 };
+  const paris: PlaceRow = { ...cairo, place_id: 'paris', name_ar: 'باريس', lat: 48.86, lon: 2.35, mention: 'باريس', position: 1 };
+  const body: any = await (await get('/api/editions/latest', repo([story], [paris, cairo]))).json();
+  assert.deepEqual(body.sections[0].stories[0].places, [
+    { id: 'cairo', name: 'القاهرة', kind: 'city', lat: 30.04, lon: 31.24, mention: 'القاهرة' },
+  ]);
+  const none: any = await (await get('/api/editions/latest', repo([story], [paris]))).json();
+  assert.equal(none.sections[0].stories[0].places, undefined);
 });

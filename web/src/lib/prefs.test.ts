@@ -29,7 +29,8 @@ test('choices from the old reference page are carried over once, and the old key
 test('broken or tampered storage falls back to safe defaults', () => {
   assert.equal(loadPrefs(memory({ [PREFS_KEY]: '{not json' })), null);
   assert.deepEqual(sanitizePrefs({ template: 'evil', minutes: 999, topics: ['<script>', 'ok'] }), DEFAULT_PREFS);
-  assert.deepEqual(sanitizePrefs({ template: 'radio' }).template, 'stream', 'radio is not built yet');
+  assert.equal(sanitizePrefs({ template: 'radio' }).template, 'radio');
+  assert.equal(sanitizePrefs({ template: 'atlas' }).template, 'atlas');
   assert.deepEqual(sanitizePrefs({ topics: ['a', 'a', 'b'] }).topics, ['a', 'b']);
 });
 

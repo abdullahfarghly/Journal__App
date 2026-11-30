@@ -1,0 +1,76 @@
+/* «أطلس الصبح»: ported from the approved design 05 (redesign-v2.html). Map: Natural Earth, public domain. */
+.atlas{--ocean:#D9E4EC;--land:#FFFFFF;--border:#C6D1DA;--ink:#0B1220;--ink2:#4A5566;--accent:#1F4FFF;--accent-soft:#1F4FFF1f;--sheet:#FFFFFF;
+  position:relative;height:100dvh;min-height:480px;overflow:hidden;background:var(--ocean);color:var(--ink);font:16px/1.65 'IBM Plex Sans Arabic',Tahoma,sans-serif}
+.atlas button{border:0;background:none;padding:0;color:inherit;font:inherit}
+.atlas .map{position:absolute;inset:0;touch-action:none;cursor:grab}
+.atlas .map:active{cursor:grabbing}
+.atlas .map>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.atlas .land{fill:var(--land)}
+.atlas .borders{fill:none;stroke:var(--border);stroke-width:.25}
+.atlas .ctry{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+.atlas .arc{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5}
+.atlas .top{position:absolute;inset:0 0 auto 0;z-index:4;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.atlas .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:auto}
+.atlas .brand{margin:0;font:700 1.05rem/1.2 'Readex Pro',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.atlas .brand i{font-style:normal;color:var(--accent)}
+.atlas .bar-side{display:flex;align-items:center;gap:6px;min-width:0}
+.atlas .edition{margin:0;font:500 .72rem/1.3 'Readex Pro',sans-serif;color:var(--ink2);background:#ffffffd9;border-radius:6px;padding:4px 8px;min-width:0}
+.atlas .a-settings{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:4px;background:#fff;box-shadow:0 4px 14px #0b122026}
+.atlas .a-note{margin:8px 0 0;pointer-events:auto;background:#fff;border-radius:4px;padding:6px 10px;font:500 .78rem/1.5 'Readex Pro',sans-serif;color:var(--ink2)}
+.atlas .lead{margin-top:10px;pointer-events:auto;display:block;width:100%;text-align:start;background:var(--ink);color:#fff;border-radius:4px;padding:12px 14px 13px;box-shadow:0 10px 30px #0b122033}
+.atlas .lead small{display:flex;align-items:center;gap:6px;font:500 .74rem/1.3 'Readex Pro',sans-serif;color:#AFC0FF}
+.atlas .lead small::before{content:'';width:8px;height:8px;border-radius:50%;background:#6E8BFF;flex:none}
+.atlas .lead b{display:block;font:700 clamp(21px,6.2vw,26px)/1.35 'Readex Pro',sans-serif;margin-top:4px;overflow-wrap:anywhere}
+.atlas .lead u{display:inline-block;text-decoration:none;margin-top:6px;font:500 .8rem/1.3 'Readex Pro',sans-serif;color:#C9D4FF;border-bottom:1px solid #6E8BFF}
+.atlas .pins{position:absolute;inset:0;pointer-events:none;z-index:2;direction:ltr}
+.atlas .pin{position:absolute;transform:translateY(-50%);pointer-events:auto;direction:rtl;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;white-space:nowrap}
+.atlas .pin.flip{flex-direction:row-reverse}
+.atlas .pin .dot{width:14px;height:14px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px #fff,0 2px 6px #0004;flex:none}
+.atlas .pin.country .dot{border-radius:3px;background:var(--accent)}
+.atlas .pin .lbl{font:700 .86rem/1 'Readex Pro',sans-serif;background:#fff;border-radius:4px;padding:6px 8px 7px;box-shadow:0 2px 8px #0b122024}
+.atlas .pin .n{font:500 .72rem 'Readex Pro',sans-serif;color:var(--ink2);margin-inline-start:4px}
+.atlas .pin.is-lead .dot{background:var(--accent);box-shadow:0 0 0 3px #fff,0 0 0 8px #1F4FFF33}
+.atlas .pin.sel .lbl{background:var(--ink);color:#fff}
+.atlas .pin.sel .lbl .n{color:#C9D4FF}
+.atlas .pin.cluster .dot{width:26px;height:26px;display:grid;place-items:center;color:#fff;font:700 .78rem 'Readex Pro',sans-serif}
+.atlas .rail{pointer-events:auto;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -12px 0;padding:2px 12px 6px}
+.atlas .rail::-webkit-scrollbar{display:none}
+.atlas .rail-l{font:500 .7rem/1.2 'Readex Pro',sans-serif;color:var(--ink2);white-space:nowrap;background:#ffffffd9;border-radius:4px;padding:4px 6px}
+.atlas .edge{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--ink);font:500 .8rem/1.2 'Readex Pro',sans-serif;white-space:nowrap;box-shadow:0 3px 10px #0b122026}
+.atlas .edge svg{width:14px;height:14px;flex:none}
+.atlas .tools{position:absolute;z-index:4;inset:auto 12px max(12px,env(safe-area-inset-bottom)) 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none}
+.atlas .tools>*{pointer-events:auto}
+.atlas .unplaced{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:4px;background:#fff;border:1.5px dashed var(--ink);font:700 .88rem/1.2 'Readex Pro',sans-serif;box-shadow:0 6px 18px #0b122026}
+.atlas .unplaced span{font-weight:500;color:var(--ink2)}
+.atlas .zoom{display:grid;gap:6px}
+.atlas .zoom button{width:44px;height:44px;border-radius:4px;background:#fff;font:500 1.3rem/1 'Readex Pro',sans-serif;box-shadow:0 4px 14px #0b122026}
+.atlas .zoom .all{font-size:.62rem;line-height:1.1;font-weight:700}
+.atlas .sheet{position:absolute;z-index:6;inset:auto 0 0 0;max-height:72%;display:flex;flex-direction:column;background:var(--sheet);border-radius:14px 14px 0 0;box-shadow:0 -12px 40px #0b122040;transform:translateY(0);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.atlas .sheet.off{transform:translateY(105%);box-shadow:none}
+.atlas .sh-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px 16px 10px;border-bottom:1px solid #E3E8EE}
+.atlas .grip{grid-column:1/-1;justify-self:center;width:40px;height:5px;border-radius:3px;background:#CBD3DC;margin-bottom:4px}
+.atlas .sh-head h2{margin:0;font:700 1.4rem/1.25 'Readex Pro',sans-serif;overflow-wrap:anywhere}
+.atlas .sh-head p{grid-column:1;margin:0;font:400 .78rem/1.4 'Readex Pro',sans-serif;color:var(--ink2)}
+.atlas .close{grid-row:2/4;grid-column:2;align-self:center;min-width:44px;min-height:44px;border-radius:4px;background:#EEF2F6;font:700 .82rem 'Readex Pro',sans-serif;padding:0 12px}
+.atlas .sh-body{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px max(18px,env(safe-area-inset-bottom))}
+.atlas .st{padding:16px 0 18px;border-bottom:1px solid #E3E8EE}
+.atlas .st:last-child{border-bottom:0}
+.atlas .media{position:relative;margin:0 0 12px;border:1px solid var(--ink);background:#000}
+.atlas .media img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.atlas .coord{position:absolute;inset:auto auto 8px 8px;background:#fff;color:var(--ink);font:500 .7rem/1 'Readex Pro',sans-serif;padding:5px 7px;border-radius:2px}
+.atlas .locator{display:block;width:100%;aspect-ratio:16/7;background:var(--ocean);border:1px solid var(--ink);margin:0 0 12px;position:relative}
+.atlas .locator svg{position:absolute;inset:0;width:100%;height:100%}
+.atlas .nocoord{display:grid;gap:2px;margin:0 0 10px;padding:10px 12px;border:1.5px dashed var(--ink2);border-radius:4px;font:500 .8rem/1.4 'Readex Pro',sans-serif;color:var(--ink2)}
+.atlas .nocoord b{color:var(--ink)}
+.atlas .st-sec{margin:0;font:500 .78rem/1.4 'Readex Pro',sans-serif;color:var(--accent)}
+.atlas .st h3{margin:2px 0 6px;font:700 clamp(21px,5.9vw,24px)/1.4 'Readex Pro',sans-serif;overflow-wrap:anywhere}
+.atlas .st p.sum{margin:0;font-size:clamp(17px,4.7vw,18px);line-height:1.8;color:#1D2635;overflow-wrap:anywhere}
+.atlas .st-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.atlas .go{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:4px;background:var(--accent);color:#fff;text-decoration:none;font:700 .92rem/1 'Readex Pro',sans-serif}
+.atlas .go:hover{background:var(--ink)}
+.atlas .pub{font:400 .78rem 'IBM Plex Sans Arabic',sans-serif;color:var(--ink2)}
+.atlas .credit{margin:8px 0 0;font:400 .72rem/1.6 'IBM Plex Sans Arabic',sans-serif;color:var(--ink2)}
+.atlas .credit a{text-decoration:underline}
+.atlas .also{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.atlas .also button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--ink);font:500 .8rem 'Readex Pro',sans-serif}
+.atlas a:focus-visible,.atlas button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

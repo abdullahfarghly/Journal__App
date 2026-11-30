@@ -20,6 +20,22 @@ export interface ImageDTO {
   credits: CreditDTO[];
 }
 
+export type PlaceKind = 'city' | 'region' | 'country';
+
+/**
+ * A place a story happens in. Coordinates come from our own places table, never from a model.
+ * `mention` is the exact words in the story that name the place, so a pin can always be checked
+ * against the text the reader sees.
+ */
+export interface PlaceDTO {
+  id: string;
+  name: string;
+  kind: PlaceKind;
+  lat: number;
+  lon: number;
+  mention: string;
+}
+
 export interface StoryDTO {
   id: string;
   headline: string;
@@ -31,6 +47,8 @@ export interface StoryDTO {
   /** ISO date-time from the source. Missing means unknown: never guessed. */
   publishedAt?: string;
   image?: ImageDTO;
+  /** Zero or more places named in the story. Missing means the story has no confirmed place. */
+  places?: PlaceDTO[];
 }
 
 export interface SectionDTO {
@@ -56,6 +74,9 @@ export type ParseResult =
 
 const STATUSES: readonly string[] = ['archive', 'complete', 'partial'];
 const REGIONS: readonly string[] = ['eg', 'me', 'world'];
+const PLACE_KINDS: readonly string[] = ['city', 'region', 'country'];
+const SLUG = /^[a-z0-9-]{1,64}$/;
+const MAX_PLACES = 8;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_TEXT = 2000;
 
@@ -147,6 +168,10 @@ export function parseEdition(input: unknown): ParseResult {
             const image = parseImage(rawStory.image, `${sw}.image`, problems);
             if (image) story.image = image;
           }
+          if (rawStory.places !== undefined && rawStory.places !== null) {
+            const places = parsePlaces(rawStory.places, story, `${sw}.places`, problems);
+            if (places.length) story.places = places;
+          }
           if (story.id && seenStories.has(story.id)) problems.push(`${sw}.id: duplicate ${story.id}`);
           seenStories.add(story.id);
           stories.push(story);
@@ -201,4 +226,34 @@ function parseImage(raw: unknown, where: string, problems: string[]): ImageDTO |
   };
   if (typeof raw.caption === 'string' && raw.caption.trim()) image.caption = raw.caption;
   return image;
+}
+
+/** True when `mention` is written word for word in the text the reader sees for this story. */
+export function isMentioned(story: Pick<StoryDTO, 'headline' | 'summary' | 'place'>, mention: string): boolean {
+  const m = mention.trim();
+  return m.length > 0 && [story.headline, story.summary, story.place ?? ''].some(t => t.includes(m));
+}
+
+function parsePlaces(raw: unknown, story: StoryDTO, where: string, problems: string[]): PlaceDTO[] {
+  if (!Array.isArray(raw) || raw.length > MAX_PLACES) {
+    problems.push(`${where}: expected a list of at most ${MAX_PLACES}`);
+    return [];
+  }
+  const out: PlaceDTO[] = [];
+  raw.forEach((p, i) => {
+    const w = `${where}[${i}]`;
+    if (!isObj(p)) return void problems.push(`${w}: not an object`);
+    const ok =
+      typeof p.id === 'string' && SLUG.test(p.id) &&
+      typeof p.name === 'string' && p.name.trim() !== '' && p.name.length <= 100 &&
+      typeof p.kind === 'string' && PLACE_KINDS.includes(p.kind) &&
+      typeof p.lat === 'number' && Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 &&
+      typeof p.lon === 'number' && Number.isFinite(p.lon) && Math.abs(p.lon) <= 180 &&
+      typeof p.mention === 'string' && p.mention.length <= 100;
+    if (!ok) return void problems.push(`${w}: invalid place`);
+    if (!isMentioned(story, p.mention as string)) return void problems.push(`${w}.mention: not found in the story text`);
+    if (out.some(q => q.id === p.id)) return void problems.push(`${w}.id: duplicate ${p.id as string}`);
+    out.push({ id: p.id as string, name: p.name as string, kind: p.kind as PlaceKind, lat: p.lat as number, lon: p.lon as number, mention: p.mention as string });
+  });
+  return out;
 }

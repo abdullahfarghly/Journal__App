@@ -86,3 +86,31 @@ test('images need a safe source and a credit', () => {
     assert.equal(parseEdition(e).ok, false, JSON.stringify(bad));
   }
 });
+
+test('places need real coordinates and words from the story', () => {
+  const base = {
+    id: 'e', date: '2026-12-01', timezone: 'Africa/Cairo', status: 'complete',
+    sections: [{ id: 's', title: 'قسم', leadId: 'a', stories: [{
+      id: 'a', headline: 'قمة في باريس', summary: 'ملخص', sourceUrl: 'https://example.com/a', publisher: 'ناشر', places: [] as unknown[],
+    }] }],
+  };
+  const withPlaces = (places: unknown[]) => {
+    const copy = structuredClone(base);
+    copy.sections[0]!.stories[0]!.places = places;
+    return parseEdition(copy);
+  };
+  const paris = { id: 'paris', name: 'باريس', kind: 'city', lat: 48.86, lon: 2.35, mention: 'باريس' };
+  const ok = withPlaces([paris]);
+  assert.ok(ok.ok);
+  assert.deepEqual(ok.ok && ok.edition.sections[0]!.stories[0]!.places, [paris]);
+  assert.ok(withPlaces([]).ok, 'no places is fine');
+
+  for (const bad of [
+    { ...paris, mention: 'لندن' },
+    { ...paris, lat: 200 },
+    { ...paris, lon: Number.NaN },
+    { ...paris, kind: 'planet' },
+    { ...paris, id: 'Paris!' },
+  ]) assert.equal(withPlaces([bad]).ok, false, JSON.stringify(bad));
+  assert.equal(withPlaces([paris, paris]).ok, false, 'duplicates refused');
+});

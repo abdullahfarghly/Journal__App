@@ -1,4 +1,4 @@
-import { parseEdition, type EditionDTO, type EditionStatus, type StoryDTO } from '../../shared/edition.ts';
+import { isMentioned, parseEdition, type EditionDTO, type EditionStatus, type PlaceDTO, type PlaceKind, type StoryDTO } from '../../shared/edition.ts';
 
 /** What the database gives us for one edition: a header row plus its items in order. */
 export interface EditionRow {
@@ -31,6 +31,18 @@ export interface ItemRow {
   image_credits_json: string | null;
 }
 
+/** One article-to-place link, joined with the place. */
+export interface PlaceRow {
+  article_id: string;
+  place_id: string;
+  name_ar: string;
+  kind: string;
+  lat: number;
+  lon: number;
+  mention: string;
+  position: number;
+}
+
 function imageFrom(item: ItemRow): StoryDTO['image'] | undefined {
   if (!item.image_src || !item.image_credits_json) return undefined;
   let credits: unknown;
@@ -52,11 +64,15 @@ function imageFrom(item: ItemRow): StoryDTO['image'] | undefined {
 
 export interface EditionRepo {
   latestId(market: string): Promise<string | null>;
-  load(id: string): Promise<{ edition: EditionRow; items: ItemRow[] } | null>;
+  load(id: string): Promise<{ edition: EditionRow; items: ItemRow[]; places?: PlaceRow[] } | null>;
 }
 
 /** Shapes SQL rows into the Edition contract, then validates it before it leaves the server. */
-export function rowsToEdition(edition: EditionRow, items: ItemRow[]): EditionDTO {
+export function rowsToEdition(edition: EditionRow, items: ItemRow[], placeRows: PlaceRow[] = []): EditionDTO {
+  const placesOf = new Map<string, PlaceRow[]>();
+  for (const row of [...placeRows].sort((a, b) => a.position - b.position)) {
+    placesOf.set(row.article_id, [...(placesOf.get(row.article_id) ?? []), row]);
+  }
   const sorted = [...items].sort((a, b) => a.topic_position - b.topic_position || a.position - b.position);
   const sections: EditionDTO['sections'] = [];
   for (const item of sorted) {
@@ -68,6 +84,11 @@ export function rowsToEdition(edition: EditionRow, items: ItemRow[]): EditionDTO
     const storyId = item.article_id;
     if (item.is_lead) section.leadId = storyId;
     const image = imageFrom(item);
+    const text = { headline: item.headline, summary: item.summary, place: item.place ?? undefined };
+    // A pin is kept only if the published words still name the place (a rewrite can drop it).
+    const places: PlaceDTO[] = (placesOf.get(storyId) ?? [])
+      .filter(p => isMentioned(text, p.mention))
+      .map(p => ({ id: p.place_id, name: p.name_ar, kind: p.kind as PlaceKind, lat: p.lat, lon: p.lon, mention: p.mention }));
     section.stories.push({
       id: storyId,
       headline: item.headline,
@@ -78,6 +99,7 @@ export function rowsToEdition(edition: EditionRow, items: ItemRow[]): EditionDTO
       ...(item.region ? { region: item.region as 'eg' | 'me' | 'world' } : {}),
       ...(item.published_at ? { publishedAt: item.published_at } : {}),
       ...(image ? { image } : {}),
+      ...(places.length ? { places } : {}),
     });
   }
   for (const section of sections) if (!section.leadId) section.leadId = section.stories[0]?.id ?? '';
@@ -143,7 +165,18 @@ export function d1EditionRepo(db: SqlDb): EditionRepo {
         )
         .bind(id)
         .all<ItemRow>();
-      return { edition, items: results };
+      const { results: places } = await db
+        .prepare(
+          `SELECT ap.article_id, ap.place_id, p.name_ar, p.kind, p.lat, p.lon, ap.mention, ap.position
+           FROM article_places ap
+           JOIN places p ON p.id = ap.place_id
+           WHERE ap.article_id IN (
+             SELECT b.article_id FROM edition_items ei JOIN briefs b ON b.id = ei.brief_id WHERE ei.edition_id = ?1
+           )`,
+        )
+        .bind(id)
+        .all<PlaceRow>();
+      return { edition, items: results, places };
     },
   };
 }

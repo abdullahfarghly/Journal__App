@@ -1,0 +1,18 @@
+{
+  "note": "Our own gazetteer. Coordinates are public facts we curate; a model never adds or moves a place. Country and region points are the spot where their label sits on the map.",
+  "places": [
+    { "id": "london", "name": "لندن", "kind": "city", "lat": 51.51, "lon": -0.13, "aliases": ["وستمنستر"] },
+    { "id": "washington", "name": "واشنطن", "kind": "city", "lat": 38.91, "lon": -77.04, "aliases": [] },
+    { "id": "cairo", "name": "القاهرة", "kind": "city", "lat": 30.04, "lon": 31.24, "aliases": [] },
+    { "id": "gaza", "name": "غزة", "kind": "city", "lat": 31.5, "lon": 34.47, "aliases": [] },
+    { "id": "berlin", "name": "برلين", "kind": "city", "lat": 52.52, "lon": 13.41, "aliases": [] },
+    { "id": "paris", "name": "باريس", "kind": "city", "lat": 48.86, "lon": 2.35, "aliases": [] },
+    { "id": "montpellier", "name": "مونبلييه", "kind": "city", "lat": 43.61, "lon": 3.88, "aliases": [] },
+    { "id": "avignon", "name": "أفينيون", "kind": "city", "lat": 43.95, "lon": 4.81, "aliases": [] },
+    { "id": "guiana", "name": "غويانا الفرنسية", "kind": "region", "lat": 3.93, "lon": -53.14, "aliases": [] },
+    { "id": "france", "name": "فرنسا", "kind": "country", "lat": 46.61, "lon": 1.99, "aliases": [] },
+    { "id": "uk", "name": "بريطانيا", "kind": "country", "lat": 53.5, "lon": -2, "aliases": ["المملكة المتحدة"] },
+    { "id": "usa", "name": "الولايات المتحدة", "kind": "country", "lat": 39.5, "lon": -98.5, "aliases": ["أمريكا"] },
+    { "id": "china", "name": "الصين", "kind": "country", "lat": 35.01, "lon": 103, "aliases": [] }
+  ]
+}

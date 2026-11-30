@@ -2,8 +2,8 @@
 
 export const TEMPLATES = ['stream', 'files', 'focus', 'radio', 'atlas'] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
-/** Templates that are built and can be picked today. Radio and atlas arrive in stage 2b. */
-export const READY_TEMPLATES: readonly TemplateId[] = ['stream', 'files', 'focus'];
+/** Templates that are built and can be picked today. */
+export const READY_TEMPLATES: readonly TemplateId[] = TEMPLATES;
 
 export const MINUTES = [10, 20, 30] as const;
 export type Minutes = (typeof MINUTES)[number];

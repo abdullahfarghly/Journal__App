@@ -5,8 +5,10 @@ import { Masthead } from './components.tsx';
 import { planEdition, readingMinutes } from './lib/budget.ts';
 import { READY_TEMPLATES, browserStore, loadPrefs, savePrefs, type Prefs, type TemplateId } from './lib/prefs.ts';
 import { useUrlParams } from './lib/url.ts';
+import { Atlas } from './templates/Atlas.tsx';
 import { Files } from './templates/Files.tsx';
 import { Focus } from './templates/Focus.tsx';
+import { Radio } from './templates/Radio.tsx';
 import { Stream } from './templates/Stream.tsx';
 import { Welcome } from './Welcome.tsx';
 
@@ -82,10 +84,21 @@ function Paper(props: { edition: EditionDTO; prefs: Prefs; template: TemplateId;
   const { edition, prefs, template } = props;
   const plan = useMemo(() => planEdition(edition, prefs.topics, prefs.minutes), [edition, prefs.topics, prefs.minutes]);
   const note = plan.usedAllTopics ? 'المواضيع اللي اخترتها مش في عدد النهارده، فبنعرض لك كل الأقسام.' : undefined;
+  const minutes = readingMinutes(plan.storyCount);
+
+  // Radio and atlas carry their own masthead, drawn as part of the design.
+  if (template === 'radio' || template === 'atlas') {
+    const Template = template === 'radio' ? Radio : Atlas;
+    return (
+      <main className={`paper t-${template}`}>
+        <Template edition={plan.edition} minutes={minutes} note={note} onSettings={props.onSettings} />
+      </main>
+    );
+  }
 
   return (
     <main className={`paper t-${template}`}>
-      <Masthead edition={edition} minutes={readingMinutes(plan.storyCount)} onSettings={props.onSettings} note={note} />
+      <Masthead edition={edition} minutes={minutes} onSettings={props.onSettings} note={note} />
       {template === 'stream' && <Stream edition={plan.edition} onSettings={props.onSettings} />}
       {template === 'files' && <Files edition={plan.edition} onReadAll={props.onReadAll} />}
       {template === 'focus' && <Focus edition={plan.edition} onSettings={props.onSettings} />}

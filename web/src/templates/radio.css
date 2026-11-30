@@ -1,0 +1,68 @@
+/* «إذاعة الصبح»: ported from the approved design 04 (redesign-v2.html). */
+.paper.t-radio, .paper.t-atlas { max-width: none; padding: 0; }
+.t-radio { background: #0E4F4A; min-height: 100dvh; }
+.radio{--cab:#0E4F4A;--cab-deep:#0A3B37;--enamel:#F7F6F1;--ink:#17181A;--signal:#D8392B;--mustard:#F1B324;--bakelite:#1E1C1A;--glow:#FFE3A1;--muted:#5B6461;
+  max-width:600px;margin:0 auto;min-height:100dvh;background:var(--cab);color:var(--ink);font:17px/1.7 'Noto Naskh Arabic','IBM Plex Sans Arabic',serif;display:flex;flex-direction:column}
+.radio button{border:0;background:none;padding:0}
+.radio .cab-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 16px 8px;color:var(--enamel)}
+.radio .call{margin:0;display:flex;align-items:center;gap:9px;font:400 clamp(24px,7vw,30px)/1.1 'Lalezar',sans-serif;color:var(--mustard);white-space:nowrap}
+.radio .lamp{width:12px;height:12px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 3px #D8392B40,0 0 12px #FF5A4A;flex:none}
+.radio .cab-side{display:flex;align-items:center;gap:8px;min-width:0}
+.radio .band{margin:0;font:500 .72rem/1.35 'IBM Plex Sans Arabic',sans-serif;color:#CFE3DF;text-align:start;min-width:0}
+.radio .band b{display:block;font-weight:700;color:var(--enamel);font-size:.8rem}
+.radio .cab-settings{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;border:1.5px solid #ffffff40;color:var(--enamel);font:700 .8rem/1 'IBM Plex Sans Arabic',sans-serif}
+.radio .cab-note{margin:0 12px 10px;padding:8px 12px;border-radius:12px;background:var(--cab-deep);color:var(--enamel);font:500 .82rem/1.5 'IBM Plex Sans Arabic',sans-serif}
+.radio .radio-main{flex:1;padding:0 12px 14px;display:grid;gap:14px;align-content:start}
+.radio .panel{background:var(--enamel);border-radius:26px;padding:12px 12px 16px;box-shadow:inset 0 0 0 3px var(--bakelite),inset 0 0 0 7px var(--enamel),inset 0 0 0 8px #C9CCC4,0 6px 0 var(--cab-deep);transition:opacity .2s;scroll-margin-top:8px}
+.radio .panel.detuned{opacity:.38}
+.radio .panel-bar{display:flex;align-items:center;gap:8px;margin:2px 4px 10px;font:700 .78rem/1.2 'IBM Plex Sans Arabic',sans-serif;color:var(--muted)}
+.radio .onair{background:var(--signal);color:#fff;border-radius:999px;padding:4px 10px 5px;white-space:nowrap}
+.radio .st-now{font:400 1.25rem/1 'Lalezar',sans-serif;color:var(--cab)}
+.radio .slot{margin-inline-start:auto;white-space:nowrap}
+.radio .screen{margin:0;border-radius:18px;overflow:hidden;background:var(--bakelite);position:relative}
+.radio .screen img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.radio .testcard{aspect-ratio:2/1;display:grid;place-items:center;background:
+  conic-gradient(from 0deg,var(--mustard) 0 60deg,var(--signal) 0 120deg,var(--cab) 0 180deg,var(--enamel) 0 240deg,var(--bakelite) 0 300deg,#5FA59B 0 360deg)}
+.radio .testcard span{background:var(--enamel);border:4px solid var(--bakelite);border-radius:999px;padding:6px 22px 2px;font:400 clamp(26px,8vw,38px)/1.25 'Lalezar',sans-serif;color:var(--cab)}
+.radio .cap{font:400 .7rem/1.55 'IBM Plex Sans Arabic',sans-serif;color:var(--muted);margin:6px 4px 0}
+.radio .cap a{text-decoration:underline;text-decoration-color:#9AA39F}
+.radio .kick{margin:8px 4px 0;font:700 .85rem/1.4 'IBM Plex Sans Arabic',sans-serif;color:var(--signal)}
+.radio .r-head{margin:2px 4px 8px;font:700 clamp(26px,7.4vw,32px)/1.45 'Reem Kufi',sans-serif;letter-spacing:0;word-spacing:.08em;color:var(--ink);overflow-wrap:anywhere}
+.radio .sum{margin:0 4px;font-size:clamp(18px,5vw,19px);line-height:1.8;overflow-wrap:anywhere}
+.radio .end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 4px 0}
+.radio .pub{font:400 .8rem 'IBM Plex Sans Arabic',sans-serif;color:var(--muted)}
+.radio .full-link{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:6px 18px;border-radius:999px;background:var(--bakelite);color:var(--glow);font:700 .95rem/1.3 'IBM Plex Sans Arabic',sans-serif;text-decoration:none}
+.radio .full-link:hover{background:var(--signal);color:#fff}
+.radio .program{background:var(--cab-deep);border-radius:22px;padding:12px 12px 8px;color:var(--enamel)}
+.radio .program h2{margin:0 4px 8px;font:400 1.35rem/1.3 'Lalezar',sans-serif;color:var(--mustard)}
+.radio .program ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.radio .prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:start;padding:9px 10px;border-radius:14px;background:#ffffff0d;min-height:52px}
+.radio .prog:hover{background:#ffffff1a}
+.radio .prog[aria-current="true"]{background:var(--enamel);color:var(--ink)}
+.radio .prog .no{font:700 .72rem/1 'IBM Plex Sans Arabic',sans-serif;background:var(--mustard);color:var(--bakelite);border-radius:8px;padding:6px 7px;margin-top:4px;white-space:nowrap}
+.radio .prog[aria-current="true"] .no{background:var(--signal);color:#fff}
+.radio .prog .t{display:block;font:700 1.02rem/1.55 'IBM Plex Sans Arabic',sans-serif;overflow-wrap:anywhere}
+.radio .prog .pl{display:block;font:400 .74rem 'IBM Plex Sans Arabic',sans-serif;opacity:.75}
+.radio .prog-end{margin:8px 4px 2px;font:400 .8rem 'IBM Plex Sans Arabic',sans-serif;color:#BFD7D2}
+.radio .tuner{position:sticky;bottom:0;z-index:5;background:var(--bakelite);padding:8px 12px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;box-shadow:0 -6px 0 var(--cab-deep)}
+.radio .dial{position:relative;height:74px;border-radius:16px;overflow:hidden;background:linear-gradient(#2A2622,#151311);box-shadow:inset 0 0 0 2px #3A3530,inset 0 8px 18px #0009;touch-action:pan-y;cursor:grab;outline-offset:3px;user-select:none;-webkit-user-select:none}
+.radio .dial:active{cursor:grabbing}
+.radio .dial:focus-visible{outline:3px solid var(--mustard)}
+.radio .scale{position:absolute;top:0;bottom:0;left:0;direction:ltr;will-change:transform}
+.radio .scale::before{content:'';position:absolute;inset:auto 0 12px 0;height:22px;background:
+  repeating-linear-gradient(90deg,#FFE3A1cc 0 2px,transparent 2px 60px) bottom/100% 22px no-repeat,
+  repeating-linear-gradient(90deg,#FFE3A166 0 1px,transparent 1px 12px) bottom/100% 11px no-repeat}
+.radio .station{position:absolute;top:4px;transform:translateX(-50%);display:grid;justify-items:center;gap:0;min-width:84px;min-height:46px;padding:2px 6px;color:#FFE3A1b3;direction:rtl;border-radius:10px;cursor:pointer;white-space:nowrap}
+.radio .station b{font:400 1.3rem/1.2 'Lalezar',sans-serif}
+.radio .station small{font:500 .66rem/1 'IBM Plex Sans Arabic',sans-serif;opacity:.75}
+.radio .station.on{color:var(--glow);text-shadow:0 0 10px #FFB84D}
+.radio .needle{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--signal);box-shadow:0 0 10px #FF4A3A;pointer-events:none}
+.radio .needle::after{content:'';position:absolute;bottom:4px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--signal)}
+.radio .knob{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4A4540,#1A1816 70%);box-shadow:0 0 0 4px #2C2925,0 0 0 6px var(--mustard),0 6px 10px #0008;position:relative;transition:transform .3s}
+.radio .knob::before{content:'';position:absolute;inset:9px;border-radius:50%;background:repeating-conic-gradient(#2E2A26 0 6deg,#24211E 6deg 12deg)}
+.radio .knob::after{content:'';position:absolute;top:8px;left:50%;width:5px;height:20px;margin-left:-2.5px;border-radius:3px;background:var(--mustard)}
+.radio .knob:focus-visible{outline:3px solid var(--mustard);outline-offset:8px}
+.radio .hint{grid-column:1/-1;margin:-2px 0 0;color:#BDB6AA;font:400 .72rem/1.4 'IBM Plex Sans Arabic',sans-serif;text-align:center}
+.radio a:focus-visible,.radio button:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+@media(max-width:360px){.radio .cab-settings span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.radio .cab-settings{padding:0}}
+@media(max-width:340px){.radio .knob{width:58px;height:58px}.radio .station{min-width:72px}.radio .station b{font-size:1.15rem}}

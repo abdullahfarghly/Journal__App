@@ -1,0 +1,21 @@
+{
+  "note": "Which archive stories happen where, from the approved atlas design. Each mention must appear word for word in the story.",
+  "links": {
+    "politics-1": [{ "place": "london", "mention": "لندن" }, { "place": "washington", "mention": "واشنطن" }],
+    "politics-2": [{ "place": "london", "mention": "لندن" }],
+    "politics-3": [{ "place": "london", "mention": "وستمنستر" }],
+    "politics-supp-1": [{ "place": "cairo", "mention": "القاهرة" }],
+    "politics-supp-2": [{ "place": "gaza", "mention": "غزة" }],
+    "politics-supp-3": [{ "place": "france", "mention": "فرنسا" }],
+    "sport-1": [{ "place": "berlin", "mention": "برلين" }],
+    "sport-3": [{ "place": "london", "mention": "لندن" }],
+    "economy-1": [{ "place": "cairo", "mention": "القاهرة" }],
+    "economy-supp-1": [{ "place": "usa", "mention": "الولايات المتحدة" }],
+    "economy-supp-2": [{ "place": "uk", "mention": "بريطانيا" }],
+    "economy-supp-3": [{ "place": "china", "mention": "الصين" }],
+    "space-2": [{ "place": "guiana", "mention": "غويانا الفرنسية" }],
+    "space-3": [{ "place": "montpellier", "mention": "مونبلييه" }],
+    "tech-1": [{ "place": "paris", "mention": "باريس" }],
+    "culture-3": [{ "place": "avignon", "mention": "أفينيون" }]
+  }
+}
