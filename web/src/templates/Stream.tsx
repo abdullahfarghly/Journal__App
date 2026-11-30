@@ -1,5 +1,5 @@
 import type { EditionDTO, StoryDTO } from '../../../shared/edition.ts';
-import { EndCard, Photo, ReadOn, ar } from '../components.tsx';
+import { Correction, EndCard, Photo, ReadOn, ar } from '../components.tsx';
 import { useUrlParams, useViewEntry } from '../lib/url.ts';
 
 /** «القراءة المتصلة»: one vertical paper, sections one after another, with a clear end. */
@@ -56,6 +56,7 @@ function StreamStory({ story, lead }: { story: StoryDTO; lead: boolean }) {
       {story.place && <p className="kicker">{story.place}</p>}
       <h3 dir="auto" id={`h-${story.id}`}>{story.headline}</h3>
       <p dir="auto" className="summary">{story.summary}</p>
+      <Correction story={story} />
       <ReadOn story={story} />
     </article>
   );

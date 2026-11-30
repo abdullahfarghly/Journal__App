@@ -5,14 +5,28 @@ import type { SqlDb } from '../src/editions.ts';
 
 const MIGRATIONS = new URL('../../db/migrations/', import.meta.url);
 
-export function memoryDb(): SqlDb & { raw: DatabaseSync } {
+export function memoryDb(): SqlDb & { raw: DatabaseSync; failOn: { pattern: RegExp | null } } {
   const raw = new DatabaseSync(':memory:');
   raw.exec('PRAGMA foreign_keys = ON;');
   for (const file of readdirSync(MIGRATIONS).filter(f => f.endsWith('.sql')).sort()) {
     raw.exec(readFileSync(new URL(file, MIGRATIONS), 'utf8'));
   }
+  const failOn: { pattern: RegExp | null } = { pattern: null };
   return {
     raw,
+    failOn,
+    async batch(statements) {
+      raw.exec('BEGIN');
+      try {
+        const out: unknown[] = [];
+        for (const s of statements) out.push(await s.run());
+        raw.exec('COMMIT');
+        return out;
+      } catch (e) {
+        raw.exec('ROLLBACK');
+        throw e;
+      }
+    },
     prepare(sql: string) {
       const stmt = raw.prepare(sql);
       return {
@@ -21,7 +35,11 @@ export function memoryDb(): SqlDb & { raw: DatabaseSync } {
           return {
             first: async <T>() => (stmt.get(...args) as T | undefined) ?? null,
             all: async <T>() => ({ results: stmt.all(...args) as T[] }),
-            run: async () => stmt.run(...args),
+            run: async () => {
+              // Lets a test make one statement fail, to prove a half-written edition never appears.
+              if (failOn.pattern?.test(sql)) throw new Error('simulated failure');
+              return stmt.run(...args);
+            },
           };
         },
       };

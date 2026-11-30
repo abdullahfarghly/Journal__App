@@ -49,6 +49,8 @@ export interface StoryDTO {
   image?: ImageDTO;
   /** Zero or more places named in the story. Missing means the story has no confirmed place. */
   places?: PlaceDTO[];
+  /** Set when the summary changed after the edition was first published. */
+  correction?: { at: string; note: string };
 }
 
 export interface SectionDTO {
@@ -167,6 +169,12 @@ export function parseEdition(input: unknown): ParseResult {
           if (rawStory.image !== undefined && rawStory.image !== null) {
             const image = parseImage(rawStory.image, `${sw}.image`, problems);
             if (image) story.image = image;
+          }
+          if (rawStory.correction !== undefined && rawStory.correction !== null) {
+            const c = rawStory.correction;
+            if (isObj(c) && typeof c.at === 'string' && !Number.isNaN(Date.parse(c.at)) && typeof c.note === 'string' && c.note.trim() && c.note.length <= 300) {
+              story.correction = { at: c.at, note: c.note };
+            } else problems.push(`${sw}.correction: needs a date and a short note`);
           }
           if (rawStory.places !== undefined && rawStory.places !== null) {
             const places = parsePlaces(rawStory.places, story, `${sw}.places`, problems);

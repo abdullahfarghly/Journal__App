@@ -29,6 +29,8 @@ export interface ItemRow {
   image_width: number | null;
   image_height: number | null;
   image_credits_json: string | null;
+  correction_at?: string | null;
+  correction_note?: string | null;
 }
 
 /** One article-to-place link, joined with the place. */
@@ -100,6 +102,7 @@ export function rowsToEdition(edition: EditionRow, items: ItemRow[], placeRows: 
       ...(item.published_at ? { publishedAt: item.published_at } : {}),
       ...(image ? { image } : {}),
       ...(places.length ? { places } : {}),
+      ...(item.correction_at && item.correction_note ? { correction: { at: item.correction_at, note: item.correction_note } } : {}),
     });
   }
   for (const section of sections) if (!section.leadId) section.leadId = section.stories[0]?.id ?? '';
@@ -116,14 +119,18 @@ export function rowsToEdition(edition: EditionRow, items: ItemRow[], placeRows: 
 }
 
 /** The small part of D1 we use. Cloudflare's D1Database fits this shape. */
+export interface SqlStatement {
+  first<T>(): Promise<T | null>;
+  all<T>(): Promise<{ results: T[] }>;
+  run(): Promise<unknown>;
+}
+
 export interface SqlDb {
   prepare(sql: string): {
-    bind(...values: unknown[]): {
-      first<T>(): Promise<T | null>;
-      all<T>(): Promise<{ results: T[] }>;
-      run(): Promise<unknown>;
-    };
+    bind(...values: unknown[]): SqlStatement;
   };
+  /** All statements succeed together or none does (D1 batch = one transaction). */
+  batch(statements: SqlStatement[]): Promise<unknown[]>;
 }
 
 /** D1 implementation. Only published editions with ok briefs are ever returned. */
@@ -155,13 +162,15 @@ export function d1EditionRepo(db: SqlDb): EditionRepo {
                   ei.position, ei.is_lead, b.id AS brief_id, a.id AS article_id, b.headline, b.summary,
                   a.canonical_url, a.publisher, a.place, a.region, a.published_at,
                   img.src AS image_src, img.alt AS image_alt, img.caption AS image_caption,
-                  img.width AS image_width, img.height AS image_height, img.credits_json AS image_credits_json
+                  img.width AS image_width, img.height AS image_height, img.credits_json AS image_credits_json,
+                  c.corrected_at AS correction_at, c.note_ar AS correction_note
            FROM edition_items ei
            JOIN topics t ON t.id = ei.topic_id
            JOIN sections s ON s.id = t.section_id
            JOIN briefs b ON b.id = ei.brief_id AND b.status = 'ok'
            JOIN articles a ON a.id = b.article_id
            LEFT JOIN article_images img ON img.article_id = a.id AND img.rights = 'allowed'
+           LEFT JOIN corrections c ON c.edition_id = ei.edition_id AND c.article_id = a.id
            WHERE ei.edition_id = ?1`,
         )
         .bind(id)

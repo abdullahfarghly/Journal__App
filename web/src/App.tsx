@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EditionDTO } from '../../shared/edition.ts';
-import { loadLatestEdition, type LoadResult } from './api.ts';
+import { cairoToday, loadLatestEdition, type LoadResult } from './api.ts';
 import { Masthead } from './components.tsx';
 import { planEdition, readingMinutes } from './lib/budget.ts';
 import { READY_TEMPLATES, browserStore, loadPrefs, savePrefs, type Prefs, type TemplateId } from './lib/prefs.ts';
@@ -42,7 +42,34 @@ export function App() {
         </div>
       </Shell>
     );
-  return <Reader edition={state.edition} prefs={prefs} setPrefs={setPrefs} />;
+  return (
+    <>
+      <Notices edition={state.edition} offline={state.offline} />
+      <Reader edition={state.edition} prefs={prefs} setPrefs={setPrefs} />
+    </>
+  );
+}
+
+/** Says plainly when the reader sees a saved copy, or an edition from an earlier day. */
+function Notices({ edition, offline }: { edition: EditionDTO; offline?: { savedAt: string | null } }) {
+  const lines: { key: string; text: string; className: string }[] = [];
+  if (offline) {
+    const saved = offline.savedAt && !Number.isNaN(Date.parse(offline.savedAt))
+      ? new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(offline.savedAt))
+      : null;
+    lines.push({ key: 'offline', className: 'edition-notice offline', text: `مفيش نت دلوقتي، فبنعرض لك النسخة المحفوظة على جهازك${saved ? ` (اتحفظت ${saved})` : ''}.` });
+  }
+  if (edition.status !== 'archive' && edition.date < cairoToday()) {
+    lines.push({ key: 'stale', className: 'edition-notice', text: 'ده آخر عدد اتنشر. عدد النهارده لسه ماجهزش، وهيوصلك أول ما يتنشر.' });
+  }
+  if (!lines.length) return null;
+  return (
+    <div role="status">
+      {lines.map(l => (
+        <p key={l.key} className={l.className}>{l.text}</p>
+      ))}
+    </div>
+  );
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

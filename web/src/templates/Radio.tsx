@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { EditionDTO, StoryDTO } from '../../../shared/edition.ts';
-import { ExternalIcon, STATUS_WORD, SettingsIcon, ar } from '../components.tsx';
+import { Correction, ExternalIcon, STATUS_WORD, SettingsIcon, ar } from '../components.tsx';
 import { useUrlParams } from '../lib/url.ts';
 
 /** Distance between two stations on the dial, in pixels. */
@@ -166,6 +166,7 @@ export function Radio(props: { edition: EditionDTO; minutes: number; note?: stri
             {story.headline}
           </h2>
           <p dir="auto" className="sum">{story.summary}</p>
+          <Correction story={story} />
           <div className="end">
             <a className="full-link" href={story.sourceUrl} target="_blank" rel="noopener noreferrer">
               اقرأ الخبر كامل

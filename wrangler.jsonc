@@ -17,5 +17,8 @@
       "migrations_dir": "db/migrations"
     }
   ],
+  // Every 15 minutes between 02:00 and 08:59 UTC = 04:00-11:59 Cairo in winter, 05:00-11:59 in summer.
+  // The Worker decides by Cairo time what is due (fetch 05:30, publish 09:30). Only active once deployed.
+  "triggers": { "crons": ["*/15 2-8 * * *"] },
   "observability": { "enabled": true }
 }
