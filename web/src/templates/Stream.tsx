@@ -54,8 +54,8 @@ function StreamStory({ story, lead }: { story: StoryDTO; lead: boolean }) {
     <article className={`story ${lead ? 'is-lead' : ''}`} aria-labelledby={`h-${story.id}`}>
       {story.image && <Photo image={story.image} />}
       {story.place && <p className="kicker">{story.place}</p>}
-      <h3 id={`h-${story.id}`}>{story.headline}</h3>
-      <p className="summary">{story.summary}</p>
+      <h3 dir="auto" id={`h-${story.id}`}>{story.headline}</h3>
+      <p dir="auto" className="summary">{story.summary}</p>
       <ReadOn story={story} />
     </article>
   );

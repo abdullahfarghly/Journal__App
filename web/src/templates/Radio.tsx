@@ -162,10 +162,10 @@ export function Radio(props: { edition: EditionDTO; minutes: number; note?: stri
           </div>
           <Screen story={story} title={section.title} />
           {story.place && <p className="kick">{story.place}</p>}
-          <h2 className="r-head" id="r-h" tabIndex={-1}>
+          <h2 dir="auto" className="r-head" id="r-h" tabIndex={-1}>
             {story.headline}
           </h2>
-          <p className="sum">{story.summary}</p>
+          <p dir="auto" className="sum">{story.summary}</p>
           <div className="end">
             <a className="full-link" href={story.sourceUrl} target="_blank" rel="noopener noreferrer">
               اقرأ الخبر كامل
@@ -184,7 +184,7 @@ export function Radio(props: { edition: EditionDTO; minutes: number; note?: stri
                 <button type="button" className="prog" aria-current={t.id === story.id} onClick={() => play(t.id)}>
                   <span className="no">الفقرة {ar(i + 1)}</span>
                   <span>
-                    <span className="t">{t.headline}</span>
+                    <span className="t" dir="auto">{t.headline}</span>
                     <span className="pl">
                       {t.place ? `${t.place} · ` : ''}
                       {t.publisher}

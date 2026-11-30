@@ -42,10 +42,10 @@ function Covers({ edition, go, onReadAll }: { edition: EditionDTO; go: ReturnTyp
               {story.image && <Photo image={story.image} className="file-visual" />}
               <div className="file-copy">
                 {story.place && <span className="file-place">{story.place}</span>}
-                <h3 className="file-headline" id={`cover-${section.id}`}>
+                <h3 dir="auto" className="file-headline" id={`cover-${section.id}`}>
                   {story.headline}
                 </h3>
-                <p className="file-summary">{story.summary}</p>
+                <p dir="auto" className="file-summary">{story.summary}</p>
                 <ReadOn story={story} className="file-end" />
               </div>
             </div>
@@ -105,11 +105,11 @@ function SectionFile(props: { section: SectionDTO; edition: EditionDTO; region: 
           <li key={story.id}>
             <article className="file-story" aria-labelledby={`fs-${story.id}`}>
               {story.place && <span className="file-place">{story.place}</span>}
-              <h3 className="file-story-head" id={`fs-${story.id}`}>
+              <h3 dir="auto" className="file-story-head" id={`fs-${story.id}`}>
                 {story.headline}
               </h3>
               {story.image && <Photo image={story.image} />}
-              <p className="file-summary">{story.summary}</p>
+              <p dir="auto" className="file-summary">{story.summary}</p>
               <ReadOn story={story} className="file-end" />
             </article>
           </li>

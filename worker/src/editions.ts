@@ -121,6 +121,7 @@ export interface SqlDb {
     bind(...values: unknown[]): {
       first<T>(): Promise<T | null>;
       all<T>(): Promise<{ results: T[] }>;
+      run(): Promise<unknown>;
     };
   };
 }

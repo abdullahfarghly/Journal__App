@@ -1,4 +1,5 @@
 import { d1EditionRepo } from './editions.ts';
+import { runIngest } from './ingest/ingest.ts';
 import { handleApi } from './router.ts';
 
 export interface Env {
@@ -16,5 +17,16 @@ export default {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
       });
     }
+  },
+
+  // The fetch step of the daily run. No schedule is configured yet (stage 5); locally it runs with
+  // `npx wrangler dev --test-scheduled` and a request to /__scheduled.
+  async scheduled(_event, env, ctx): Promise<void> {
+    ctx.waitUntil(
+      runIngest({ db: env.DB, fetch: (url, init) => fetch(url, init) }).then(
+        r => console.log('ingest_run', JSON.stringify({ id: r.runId, status: r.status, sources: r.sources.map(s => [s.sourceId, s.status, s.created, s.updated]) })),
+        e => console.error('ingest_failed', e instanceof Error ? e.message : e),
+      ),
+    );
   },
 } satisfies ExportedHandler<Env>;
