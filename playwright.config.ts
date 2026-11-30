@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:8787', trace: 'off', locale: 'ar-EG' },
+  // Service workers are off by default so page.route sees every request; the offline test turns them on.
+  use: { baseURL: 'http://localhost:8787', trace: 'off', locale: 'ar-EG', serviceWorkers: 'block' },
   projects: [
     { name: 'phone-390', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
     { name: 'phone-320', use: { ...devices['Desktop Chrome'], viewport: { width: 320, height: 640 }, hasTouch: true } },

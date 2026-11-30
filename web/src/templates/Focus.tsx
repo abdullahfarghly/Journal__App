@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { EditionDTO, StoryDTO } from '../../../shared/edition.ts';
-import { EndCard, Photo, ar } from '../components.tsx';
+import { Correction, EndCard, Photo, ar } from '../components.tsx';
 import { useUrlParams, useViewEntry } from '../lib/url.ts';
 
 /**
@@ -131,6 +131,7 @@ function FocusCard(props: { story: StoryDTO; sectionTitle: string; headingId?: s
           {story.headline}
         </h3>
         <p dir="auto" className="focus-summary">{story.summary}</p>
+        <Correction story={story} />
         <p className="focus-source">
           <a className="focus-publisher" href={story.sourceUrl} target="_blank" rel="noopener noreferrer">
             اقرأ الخبر كامل<span className="sr-only"> عند {story.publisher} (صفحة جديدة)</span>

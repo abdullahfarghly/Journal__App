@@ -280,3 +280,9 @@ body:has(.t-focus) { background: #10151f; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Stage 5: correction note under a changed summary, and the offline / stale notes. */
+.correction { margin: 8px 0 0; padding: 6px 10px; border-inline-start: 3px solid #b5651d; background: #fbf1e4; color: #3d2a12; font-size: 14px; line-height: 1.6; border-radius: 4px; }
+.correction strong { font-weight: 700; }
+.edition-notice { margin: 0; padding: 8px 16px; background: #f1ead9; color: #201f1c; font-size: 14px; line-height: 1.6; text-align: center; }
+.edition-notice.offline { background: #e6ecf2; }

@@ -11,3 +11,13 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// Offline reading: only in the production build, so development always shows fresh files.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(
+      reg => reg.update().catch(() => {}),
+      () => {},
+    );
+  });
+}

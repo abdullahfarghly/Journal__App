@@ -12,12 +12,14 @@
     "dev:web": "vite --config web/vite.config.ts",
     "build": "vite build --config web/vite.config.ts",
     "typecheck": "tsc -p web && tsc -p worker && tsc -p tsconfig.node.json",
-    "test": "node --test \"shared/*.test.ts\" \"worker/src/*.test.ts\" \"worker/src/ingest/*.test.ts\" \"worker/src/summarize/*.test.ts\" \"web/src/lib/*.test.ts\"",
+    "test": "node --test \"shared/*.test.ts\" \"worker/src/*.test.ts\" \"worker/src/ingest/*.test.ts\" \"worker/src/summarize/*.test.ts\" \"worker/src/publish/*.test.ts\" \"web/src/lib/*.test.ts\"",
     "check": "node scripts/check-fixture.mjs && npm run typecheck && npm test && npm run build",
     "e2e": "playwright test --trace off",
     "fetch:demo": "node scripts/fetch-demo.mjs --apply",
     "fetch:live": "node scripts/fetch-demo.mjs --live",
-    "eval:summaries": "node scripts/eval-summaries.mjs"
+    "eval:summaries": "node scripts/eval-summaries.mjs",
+    "publish:demo": "node --no-warnings scripts/publish-demo.mjs",
+    "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
