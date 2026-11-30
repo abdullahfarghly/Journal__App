@@ -118,3 +118,15 @@ export function EndCard(props: { count: number; onAgain: () => void; onSettings:
     </section>
   );
 }
+
+/** Shown under a summary that changed after the edition was first published. */
+export function Correction({ story }: { story: StoryDTO }) {
+  if (!story.correction) return null;
+  const at = new Date(story.correction.at);
+  const when = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(at);
+  return (
+    <p className="correction" role="note">
+      <strong>تصحيح</strong> <time dateTime={story.correction.at}>{when}</time>: {story.correction.note}
+    </p>
+  );
+}

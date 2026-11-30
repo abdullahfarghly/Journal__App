@@ -1,8 +1,7 @@
 import { d1EditionRepo } from './editions.ts';
-import { runIngest } from './ingest/ingest.ts';
+import { dailyTick } from './publish/daily.ts';
 import { handleApi } from './router.ts';
 import { summarizerChain, type SummarizerEnv } from './summarize/chain.ts';
-import { runSummaries } from './summarize/run.ts';
 
 export interface Env extends SummarizerEnv {
   DB: D1Database;
@@ -21,18 +20,21 @@ export default {
     }
   },
 
-  // The fetch step of the daily run. No schedule is configured yet (stage 5); locally it runs with
-  // `npx wrangler dev --test-scheduled` and a request to /__scheduled.
-  async scheduled(_event, env, ctx): Promise<void> {
+  // The daily cycle: fetch at 05:30, summarise, publish at 09:30 Cairo time. The cron in wrangler.jsonc
+  // wakes it every 15 minutes in the morning; each step runs at most once a day. Locally:
+  // `npx wrangler dev --test-scheduled`, then open http://localhost:8787/__scheduled.
+  async scheduled(event, env, ctx): Promise<void> {
     ctx.waitUntil(
-      (async () => {
-        const ingest = await runIngest({ db: env.DB, fetch: (url, init) => fetch(url, init) });
-        console.log('ingest_run', JSON.stringify({ id: ingest.runId, status: ingest.status, sources: ingest.sources.map(s => [s.sourceId, s.status, s.created, s.updated]) }));
-        const chain = summarizerChain(env);
-        if (!chain.length) return console.warn('summaries_skipped', 'no summariser configured');
-        const sums = await runSummaries({ db: env.DB, chain });
-        console.log('summaries_run', JSON.stringify(sums));
-      })().catch(e => console.error('scheduled_failed', e instanceof Error ? e.message : e)),
+      dailyTick({
+        db: env.DB,
+        now: new Date(event.scheduledTime),
+        fetch: (url, init) => fetch(url, init),
+        chain: summarizerChain(env),
+        allowMock: env.ALLOW_MOCK_SUMMARIES === '1',
+      }).then(
+        r => console.log('daily_tick', JSON.stringify(r)),
+        e => console.error('daily_tick_failed', e instanceof Error ? e.message : e),
+      ),
     );
   },
 } satisfies ExportedHandler<Env>;

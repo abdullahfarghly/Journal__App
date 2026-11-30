@@ -1,5 +1,5 @@
 import type { EditionDTO, Region, SectionDTO, StoryDTO } from '../../../shared/edition.ts';
-import { Photo, ReadOn, ar } from '../components.tsx';
+import { Correction, Photo, ReadOn, ar } from '../components.tsx';
 import { useUrlParams, useViewEntry } from '../lib/url.ts';
 
 const REGION_LABEL: Record<Region, string> = { eg: 'مصر', me: 'الشرق الأوسط', world: 'العالم' };
@@ -46,6 +46,7 @@ function Covers({ edition, go, onReadAll }: { edition: EditionDTO; go: ReturnTyp
                   {story.headline}
                 </h3>
                 <p dir="auto" className="file-summary">{story.summary}</p>
+                <Correction story={story} />
                 <ReadOn story={story} className="file-end" />
               </div>
             </div>
@@ -110,6 +111,7 @@ function SectionFile(props: { section: SectionDTO; edition: EditionDTO; region: 
               </h3>
               {story.image && <Photo image={story.image} />}
               <p dir="auto" className="file-summary">{story.summary}</p>
+              <Correction story={story} />
               <ReadOn story={story} className="file-end" />
             </article>
           </li>

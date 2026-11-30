@@ -246,3 +246,65 @@ test('radio and atlas can be picked on the welcome screen', async ({ page }) => 
   await page.getByRole('button', { name: 'احفظ' }).click();
   await expect(page.getByRole('slider', { name: 'مؤشر الأقسام' })).toBeVisible();
 });
+
+// Stage 5: corrections, stale editions and reading without a network.
+const patchLatest = (page: Page, change: (edition: any) => void) =>
+  page.route('**/api/editions/latest*', async route => {
+    const res = await route.fetch();
+    const edition = await res.json();
+    change(edition);
+    await route.fulfill({ response: res, json: edition });
+  });
+
+test('a corrected story shows a visible, dated correction note', async ({ page }) => {
+  await withPrefs(page, { template: 'stream', topics: null, minutes: 30 });
+  await patchLatest(page, e => {
+    e.sections[0].stories[0].correction = { at: '2024-07-15T09:10:00Z', note: 'المصدر عدّل الخبر بعد النشر، فحدّثنا الملخص.' };
+  });
+  await page.goto('/');
+  const note = page.getByRole('note').filter({ hasText: 'تصحيح' });
+  await expect(note).toHaveCount(1);
+  await expect(note).toContainText('المصدر عدّل الخبر بعد النشر');
+  await expect(note.locator('time')).toHaveAttribute('datetime', '2024-07-15T09:10:00Z');
+});
+
+test('an edition from an earlier day says that today\'s is not ready yet; the archive does not', async ({ page }) => {
+  await withPrefs(page, { template: 'files', topics: null, minutes: 20 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'ملفّات الأقسام' })).toBeVisible();
+  await expect(page.getByText('عدد النهارده لسه ماجهزش')).toHaveCount(0);
+  await patchLatest(page, e => {
+    e.status = 'partial';
+    e.date = '2026-01-01';
+  });
+  await page.reload();
+  await expect(page.getByText('عدد النهارده لسه ماجهزش')).toBeVisible();
+});
+
+test('first visit without a network explains that the first open needs one', async ({ page }) => {
+  await page.route('**/api/editions/latest*', route => route.abort('internetdisconnected'));
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('أول مرة تفتح الجورنال لازم يكون فيه نت');
+  await expect(page.getByRole('button', { name: 'جرّب تاني' })).toBeVisible();
+});
+
+test.describe('with the service worker', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('the last edition opens offline, with a note that it is the saved copy', async ({ page, context }) => {
+    await withPrefs(page, { template: 'stream', topics: null, minutes: 30 });
+    await page.goto('/');
+    await expect(page.locator('a.read-action')).toHaveCount(24);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // The first load ran before the worker took over; one more online load stores the edition.
+    await page.reload();
+    await expect(page.locator('a.read-action')).toHaveCount(24);
+    await expect.poll(() => page.evaluate(() => caches.has('mj-editions'))).toBe(true);
+
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('a.read-action')).toHaveCount(24);
+    await expect(page.getByText('مفيش نت دلوقتي، فبنعرض لك النسخة المحفوظة')).toBeVisible();
+    await noSideScroll(page);
+    await context.setOffline(false);
+  });
+});

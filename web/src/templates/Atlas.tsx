@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { EditionDTO, PlaceDTO } from '../../../shared/edition.ts';
 import { MAP_H, MAP_W, formatLatLon, project } from '../../../shared/geo.ts';
-import { ExternalIcon, STATUS_WORD, SettingsIcon, ar } from '../components.tsx';
+import { Correction, ExternalIcon, STATUS_WORD, SettingsIcon, ar } from '../components.tsx';
 import { FLIP_X, boxOf, clampScale, cluster, fit, gather, homePoints, type MapPlace, type StoryRef, type View } from '../lib/atlas.ts';
 import { useUrlParams } from '../lib/url.ts';
 
@@ -500,6 +500,7 @@ function AtlasStory(props: {
       </p>
       <h3 dir="auto" id={`ah-${story.id}`}>{story.headline}</h3>
       <p dir="auto" className="sum">{story.summary}</p>
+      <Correction story={story} />
       <div className="st-foot">
         <a className="go" href={story.sourceUrl} target="_blank" rel="noopener noreferrer">
           اقرأ الخبر كامل
