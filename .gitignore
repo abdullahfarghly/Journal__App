@@ -1,0 +1,7 @@
+node_modules/
+web/dist/
+.wrangler/
+db/seed/*.sql
+.dev.vars
+.env
+*.log

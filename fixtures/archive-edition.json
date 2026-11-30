@@ -1,0 +1,299 @@
+{
+  "editionDate": "2024-07-15",
+  "kind": "design-fixture",
+  "locale": "ar-EG",
+  "sections": [
+    {
+      "id": "politics",
+      "title": "سياسة",
+      "leadId": "politics-1",
+      "stories": [
+        {
+          "id": "politics-1",
+          "headline": "ستارمر يلتقي بايدن في أول أسبوع له بالحكومة",
+          "summary": "بعد خمسة أيام من تولّي كير ستارمر رئاسة الحكومة البريطانية، استقبله جو بايدن في البيت الأبيض يوم ١٠ يوليو. اتفقا على مواصلة دعم أوكرانيا، وبحثا وقفًا فوريًا لإطلاق النار في غزة يتيح إطلاق سراح الرهائن وإدخال المساعدات.",
+          "place": "لندن وواشنطن",
+          "publisher": "الحكومة البريطانية",
+          "sourceUrl": "https://www.gov.uk/government/news/pm-meeting-with-president-biden-of-the-united-states-10-july-2024",
+          "imageReference": {
+            "withinReferenceArticle": "politics-1",
+            "alt": "جو بايدن وكير ستارمر يجلسان مع الوفدين في المكتب البيضاوي.",
+            "creditLinks": [
+              "https://www.flickr.com/photos/191819781@N02/53848821031/",
+              "https://commons.wikimedia.org/wiki/File:President_Joe_Biden_hosts_a_bilateral_meeting_with_Keir_Starmer_in_the_Oval_Office_(53848821031).jpg"
+            ]
+          }
+        },
+        {
+          "id": "politics-2",
+          "headline": "إنجلترا تفتح الباب أمام مشروعات الرياح البرّية",
+          "summary": "رفعت الحكومة البريطانية قيودًا كانت تعرقل بناء توربينات الرياح في إنجلترا، فأصبح بالإمكان دراسة طلباتها وفق قواعد التخطيط المعتادة. وفي الإسكان، أعلنت وزيرة الخزانة راشيل ريفز هدفًا لبناء مليون ونصف مليون مسكن خلال خمس سنوات.",
+          "place": "لندن",
+          "publisher": "وزارة الخزانة",
+          "sourceUrl": "https://www.gov.uk/government/speeches/chancellor-rachel-reeves-is-taking-immediate-action-to-fix-the-foundations-of-our-economy",
+          "imageReference": null
+        },
+        {
+          "id": "politics-3",
+          "headline": "البرلمان البريطاني يجتمع قبل خطاب الملك",
+          "summary": "عاد النواب إلى مجلس العموم في ٩ يوليو لاختيار رئيس المجلس وأداء اليمين. أما برنامج التشريعات الذي ستبدأ به حكومة العمال ولايتها، فمن المقرر أن يعلنه الملك في خطاب الافتتاح يوم ١٧ يوليو.",
+          "place": "وستمنستر",
+          "publisher": "مجلس العموم",
+          "sourceUrl": "https://www.parliament.uk/business/news/2024/july/parliament-returns-tuesday-9-july/",
+          "imageReference": null
+        },
+        {
+          "id": "politics-supp-1",
+          "headline": "الحكومة المصرية تؤدي اليمين بنائبين لرئيس الوزراء",
+          "summary": "أدّت حكومة مصطفى مدبولي اليمين في قصر الاتحادية يوم ٣ يوليو. تولّى خالد عبد الغفار ملف التنمية البشرية إلى جانب وزارة الصحة، وتولّى كامل الوزير ملف التنمية الصناعية مع حقيبتي الصناعة والنقل.",
+          "place": "القاهرة",
+          "region": "eg",
+          "publisher": "رئاسة الجمهورية",
+          "sourceUrl": "https://www.presidency.eg/en/قسم-الأخبار/أخبار-رئاسية/news372024/",
+          "imageReference": null
+        },
+        {
+          "id": "politics-supp-2",
+          "headline": "نقص الوقود يقلّص توزيع المياه في غزة",
+          "summary": "أفاد مكتب الأمم المتحدة لتنسيق الشؤون الإنسانية في ١٢ يوليو بأن الوقود الذي دخل غزة منذ بداية الشهر لبّى ربع الاحتياج اليومي للعمل الإنساني فقط. وبحسب الجهات الميدانية، انخفض توزيع المياه العام بنحو ٤٠٪ نتيجة لذلك.",
+          "place": "غزة",
+          "region": "me",
+          "publisher": "مكتب الأمم المتحدة لتنسيق الشؤون الإنسانية",
+          "sourceUrl": "https://www.ochaopt.org/content/humanitarian-situation-update-190-gaza-strip",
+          "imageReference": null
+        },
+        {
+          "id": "politics-supp-3",
+          "headline": "نحو ثلثي الناخبين يشاركون في جولة الحسم الفرنسية",
+          "summary": "صوّت نحو ٢٨٫٩ مليون ناخب في الجولة الثانية من الانتخابات التشريعية الفرنسية في ٧ يوليو. بلغت المشاركة ٦٦٫٦٣٪ من المسجّلين في دوائر الجولة، وسجّلت وزارة الداخلية نحو ١٫٢ مليون ورقة بيضاء.",
+          "place": "فرنسا",
+          "region": "world",
+          "publisher": "وزارة الداخلية الفرنسية",
+          "sourceUrl": "https://www.archives-resultats-elections.interieur.gouv.fr/resultats/legislatives2024/ensemble_geographique/",
+          "imageReference": null
+        }
+      ]
+    },
+    {
+      "id": "sport",
+      "title": "رياضة",
+      "leadId": "sport-1",
+      "stories": [
+        {
+          "id": "sport-1",
+          "headline": "هدف في الدقيقة ٨٦ يمنح إسبانيا كأس أوروبا",
+          "summary": "فازت إسبانيا على إنجلترا ٢–١ في برلين. افتتح نيكو ويليامز التسجيل وعادل كول بالمر، قبل أن يحسم البديل ميكيل أويارزابال النهائي في الدقيقة ٨٦. وفي الدقائق الأخيرة أبعد داني أولمو رأسية من خط المرمى وحافظ على التقدّم.",
+          "place": "برلين",
+          "publisher": "الاتحاد الأوروبي لكرة القدم",
+          "sourceUrl": "https://www.uefa.com/uefaeuro/history/news/028f-1b5e5c2b7b67-d5faab9be20b-1000--spain-2-1-england-late-oyarzabal-winner-earns-la-roja-reco/",
+          "imageReference": {
+            "withinReferenceArticle": "sport-1",
+            "alt": "مشجّعون يرتدون قمصان إسبانيا ويرفعون علمها في فرانكفورت.",
+            "creditLinks": [
+              "https://commons.wikimedia.org/wiki/File:Fan_Zone_Mainufer,_Frankfurt_am_Main_(P1190142).jpg",
+              "https://creativecommons.org/licenses/by-sa/4.0/"
+            ]
+          }
+        },
+        {
+          "id": "sport-2",
+          "headline": "إسبانيا تتوّج بسبعة انتصارات متتالية",
+          "summary": "أنهت إسبانيا بطولة أوروبا بسبعة انتصارات في سبع مباريات، وسجّلت ١٥ هدفًا مقابل أربعة في شباكها. فاز رودري بجائزة أفضل لاعب في البطولة، ونال زميله لامين يامال جائزة أفضل لاعب شاب بعد يوم من بلوغه السابعة عشرة.",
+          "place": "بطولة أوروبا",
+          "publisher": "الاتحاد الأوروبي لكرة القدم",
+          "sourceUrl": "https://www.uefa.com/uefaeuro/history/news/028f-1b4e4a9a6d42-253a2c18efdf-1000--uefa-euro-2024-meet-the-winners/",
+          "imageReference": null
+        },
+        {
+          "id": "sport-3",
+          "headline": "ألكاراز يحتفظ بلقب ويمبلدون أمام ديوكوفيتش",
+          "summary": "حسم كارلوس ألكاراز النهائي في ثلاث مجموعات. فاز بالأوليين ٦–٢ و٦–٢، ثم أهدر ثلاث فرص لحسم المباراة على إرساله. عاد نوفاك ديوكوفيتش إلى المجموعة الثالثة، قبل أن ينتزع الإسباني اللقب في شوط كسر التعادل بنتيجة ٧–٤.",
+          "place": "لندن",
+          "publisher": "رابطة محترفي التنس",
+          "sourceUrl": "https://www.atptour.com/en/news/alcaraz-djokovic-wimbledon-2024-final",
+          "imageReference": null
+        }
+      ]
+    },
+    {
+      "id": "economy",
+      "title": "اقتصاد",
+      "leadId": "economy-1",
+      "stories": [
+        {
+          "id": "economy-1",
+          "headline": "التضخّم السنوي يتراجع في مدن مصر",
+          "summary": "تباطأ ارتفاع الأسعار في المدن المصرية إلى ٢٧٫٥٪ في يونيو، مقابل ٢٨٫١٪ في مايو. ومع ذلك، زادت الأسعار ١٫٦٪ مقارنةً بالشهر السابق. وكان يونيو أول شهر كامل يُباع فيه رغيف الخبز المدعّم بعشرين قرشًا بدلًا من خمسة.",
+          "place": "القاهرة",
+          "publisher": "البنك المركزي المصري",
+          "sourceUrl": "https://www.cbe.org.eg/en/news-publications/news/2024/cpi-press-release-june-2024",
+          "imageReference": null
+        },
+        {
+          "id": "economy-2",
+          "headline": "تكلفة الرعاية الصحية ترتفع أسرع من النقل",
+          "summary": "على مستوى الجمهورية، زادت أسعار الرعاية الصحية ٢٫٧٪ خلال يونيو، وارتفعت أسعار المنتجات والأجهزة والمعدات الطبية ٤٪. وفي الشهر نفسه بلغت زيادة النقل والمواصلات ٠٫٣٪، بينما ارتفع متوسط أسعار المستهلكين في البلاد ١٫٨٪.",
+          "place": "أسعار يونيو",
+          "publisher": "الجهاز المركزي للإحصاء",
+          "sourceUrl": "https://en.amwalalghad.com/wp-content/uploads/2024/07/202471083423_%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86-%D8%A7%D9%84%D8%B5%D8%AD%D9%81%D9%8A-%D8%A7%D9%84%D8%A7%D8%AE%D9%8A%D8%B1.pdf",
+          "imageReference": null
+        },
+        {
+          "id": "economy-3",
+          "headline": "تحويلات المصريين بالخارج تقفز في مايو",
+          "summary": "أعلن البنك المركزي أن المصريين العاملين في الخارج حوّلوا نحو ٢٫٧ مليار دولار في مايو، مقابل نحو ١٫٦ مليار في الشهر نفسه من العام السابق. وبلغت الزيادة السنوية ٧٣٫٨٪، في ثالث شهر متتالٍ من صعود التحويلات.",
+          "place": "تحويلات مايو",
+          "publisher": "البنك المركزي المصري",
+          "sourceUrl": "https://www.cbe.org.eg/ar/news-publications/news/2024/07/08/11/48/remittances-from-egyptians-abroad-recorded",
+          "imageReference": null
+        },
+        {
+          "id": "economy-supp-1",
+          "headline": "تراجع أسعار البنزين يخفض المؤشر الأمريكي في يونيو",
+          "summary": "انخفض مؤشر أسعار المستهلكين في الولايات المتحدة ٠٫١٪ عن مايو بعد ضبط التغيّرات الموسمية. وهبط البنزين ٣٫٨٪ فغطّى أثر ارتفاع تكاليف السكن. وعلى مدار اثني عشر شهرًا، ظلّ المستوى العام للأسعار أعلى بنحو ٣٪.",
+          "place": "الولايات المتحدة",
+          "region": "world",
+          "publisher": "مكتب إحصاءات العمل الأمريكي",
+          "sourceUrl": "https://www.bls.gov/news.release/archives/cpi_07112024.htm",
+          "imageReference": null
+        },
+        {
+          "id": "economy-supp-2",
+          "headline": "الخدمات تقود نمو الاقتصاد البريطاني في مايو",
+          "summary": "قدّر مكتب الإحصاءات الوطني نمو الناتج المحلي الحقيقي البريطاني ٠٫٤٪ في مايو مقارنة بأبريل. وارتفع إنتاج الخدمات ٠٫٣٪، وكان المساهم الأكبر في النمو الشهري، بينما زاد إنتاج قطاع البناء ١٫٩٪.",
+          "place": "بريطانيا",
+          "region": "world",
+          "publisher": "مكتب الإحصاءات الوطني البريطاني",
+          "sourceUrl": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/gdpmonthlyestimateuk/may2024",
+          "imageReference": null
+        },
+        {
+          "id": "economy-supp-3",
+          "headline": "نمو الصين يتباطأ إلى ٤٫٧٪ في الربع الثاني",
+          "summary": "سجّل الاقتصاد الصيني نموًا سنويًا قدره ٤٫٧٪ في الربع الثاني، مقابل ٥٫٣٪ في الربع الأول. وبحسب التقديرات الأولية المعلنة في ١٥ يوليو، بلغ النمو الحقيقي للنصف الأول كله ٥٪ مقارنة بالفترة نفسها من العام السابق.",
+          "place": "الصين",
+          "region": "world",
+          "publisher": "المكتب الوطني الصيني للإحصاء",
+          "sourceUrl": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/202407/t20240715_1955618.html",
+          "imageReference": null
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "title": "فضاء",
+      "leadId": "space-1",
+      "stories": [
+        {
+          "id": "space-1",
+          "headline": "«ويب» يصوّر مجرّتي البطريق والبيضة",
+          "summary": "على بُعد ٣٢٦ مليون سنة ضوئية، التقط تلسكوب جيمس ويب صورة لمجرّتين متجاورتين. شوّهت الجاذبية شكل إحداهما حتى بدت كالبطريق، وضغطت الغاز والغبار فتكوّنت نجوم جديدة. نشرت الصورة في ١٢ يوليو بمناسبة مرور عامين على بدء عمليات التلسكوب العلمية.",
+          "place": "تلسكوب جيمس ويب",
+          "publisher": "وكالة الفضاء الأوروبية / ويب",
+          "sourceUrl": "https://esawebb.org/news/weic2420/",
+          "imageReference": {
+            "withinReferenceArticle": "space-1",
+            "alt": "مجرة تلمع على هيئة بطريق إلى يمين مجرة صغيرة بيضاوية مضيئة.",
+            "creditLinks": [
+              "https://esawebb.org/images/weic2420a/",
+              "https://creativecommons.org/licenses/by/4.0/"
+            ]
+          }
+        },
+        {
+          "id": "space-2",
+          "headline": "«أريان ٦» يوصل أقمارًا إلى المدار في رحلته الأولى",
+          "summary": "أقلع الصاروخ الأوروبي من غويانا الفرنسية في ٩ يوليو، ووضع أقمارًا صغيرة في المدار. وفي المرحلة الأخيرة تعطلت وحدة دفع مساعدة، فبقيت المرحلة العليا في مدارها ولم تُطلَق حمولتان كان مخططًا أن تعودا عبر الغلاف الجوي.",
+          "place": "غويانا الفرنسية",
+          "publisher": "وكالة الفضاء الأوروبية",
+          "sourceUrl": "https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Europe_s_new_Ariane_6_rocket_powers_into_space",
+          "imageReference": null
+        },
+        {
+          "id": "space-3",
+          "headline": "قمر جامعي صغير يرصد رطوبة المتوسط",
+          "summary": "طوّر فريق من جامعة مونبلييه قمرًا طوله نحو ٣٠ سنتيمترًا لدراسة بخار الماء فوق البحر المتوسط. ويأمل الباحثون أن تساعدهم قياساته، مع بيانات تجمعها السفن، على تحديد أين ومتى قد تهطل أمطار غزيرة في جنوب فرنسا.",
+          "place": "مونبلييه",
+          "publisher": "وكالة الفضاء الأوروبية",
+          "sourceUrl": "https://www.esa.int/Enabling_Support/Space_Transportation/Ariane/Ariane_6_launches_Robusta-3A_for_weather_and_radiation",
+          "imageReference": null
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "title": "تكنولوجيا",
+      "leadId": "tech-1",
+      "stories": [
+        {
+          "id": "tech-1",
+          "headline": "سامسونج تعرض ترجمة المحادثة على شاشتين",
+          "summary": "في هاتفي «فولد ٦» و«فليب ٦» القابلين للطي، يستطيع كل طرف في المحادثة قراءة الترجمة على الشاشة المواجهة له. عرضت سامسونج الميزة في باريس يوم ١٠ يوليو، وحدّدت ٢٤ يوليو موعدًا لبدء طرح الهاتفين.",
+          "place": "باريس",
+          "publisher": "سامسونج",
+          "sourceUrl": "https://news.samsung.com/global/samsung-galaxy-z-fold-6-and-z-flip-6-elevate-galaxy-ai-to-new-heights",
+          "imageReference": {
+            "withinReferenceArticle": "tech-1",
+            "alt": "رئيس قطاع الهواتف في سامسونج يحمل الهاتفين أمام صورة كبيرة لهما في مؤتمر باريس.",
+            "creditLinks": [
+              "https://news.samsung.com/medialibrary/kr/photo/57521",
+              "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%89%B4%EC%8A%A4%EB%A3%B8-%EC%BD%98%ED%85%90%EC%B8%A0-%EC%9D%B4%EC%9A%A9%EC%97%90-%EB%8C%80%ED%95%9C-%EC%95%88%EB%82%B4"
+            ]
+          }
+        },
+        {
+          "id": "tech-2",
+          "headline": "هاتف خاص لنحو ١٧ ألف رياضي في باريس",
+          "summary": "أعلنت سامسونج تخصيص نسخة من «فليب ٦» للمشاركين في أولمبياد باريس والألعاب البارالمبية. تأتي النسخة بشريحة إلكترونية تشمل ١٠٠ غيغابايت من البيانات، وبطاقة للمواصلات العامة وتطبيقات تساعد الرياضيين على متابعة الجداول والتنقّل في المدينة.",
+          "place": "الألعاب الأولمبية",
+          "publisher": "سامسونج",
+          "sourceUrl": "https://news.samsung.com/uk/samsung-unveils-exclusive-galaxy-z-flip6-olympic-edition-powered-by-galaxy-ai-for-paris-2024-athletes",
+          "imageReference": null
+        },
+        {
+          "id": "tech-3",
+          "headline": "خاتم جالاكسي يتابع النوم من دون شاشة",
+          "summary": "يرصد «جالاكسي رينغ» النوم والنشاط من إصبع المستخدم، ويعرض القراءات في تطبيق على الهاتف. وتقول سامسونج إن الشحنة الواحدة قد تكفي سبعة أيام، بحسب المقاس وطريقة الاستخدام، ويمكن إعادة شحن الخاتم داخل علبته.",
+          "place": "أجهزة قابلة للارتداء",
+          "publisher": "سامسونج",
+          "sourceUrl": "https://news.samsung.com/global/samsungs-expanded-wearables-portfolio-unlocks-intelligent-health-experiences-for-all",
+          "imageReference": null
+        }
+      ]
+    },
+    {
+      "id": "culture",
+      "title": "ثقافة",
+      "leadId": "culture-1",
+      "stories": [
+        {
+          "id": "culture-1",
+          "headline": "«النورس» بالإسبانية على مسرح أفينيون",
+          "summary": "يبدأ في ١٥ يوليو عرض مسرحية تشيخوف بإخراج البيروفية تشيلا دي فيرّاري وبفرقة معظم ممثليها من المكفوفين وضعاف البصر. يستمر العرض في فيدين حتى ٢١ يوليو، ضمن دورة مهرجان أفينيون التي اختارت الإسبانية لغةً ضيفة.",
+          "place": "فيدين",
+          "publisher": "مهرجان أفينيون",
+          "sourceUrl": "https://festival-avignon.com/index.php/en/edition-2024/programme/la-gaviota-348593",
+          "imageReference": null
+        },
+        {
+          "id": "culture-2",
+          "headline": "مخرجة إسبانية تنقل جنازة برغمان إلى المسرح",
+          "summary": "في ساحة قصر البابوات بأفينيون، حوّلت أنخيليكا ليديل تصوّر المخرج السويدي إنغمار برغمان لجنازته إلى عرض حيّ. شارك في العمل ممثّلون من فرقتها ومن المسرح الملكي الدرامي السويدي، وأُدرج ضمن افتتاح المهرجان.",
+          "place": "مسرح",
+          "publisher": "مهرجان أفينيون",
+          "sourceUrl": "https://festival-avignon.com/en/edition-2024/programme/damon-348384",
+          "imageReference": null
+        },
+        {
+          "id": "culture-3",
+          "headline": "شوارع سانتياغو على خشبة في فرنسا",
+          "summary": "جمع الفنان التشيلي ماليتشو فاكا ذكريات سكّان حيّه خلال الإغلاق، وربطها بخريطة رقمية لسانتياغو. في عرضه «ريمينيسينسيا» بأفينيون، يتجوّل بين الشوارع من حاسوبه أمام الجمهور، فتروي كل محطة جزءًا من تاريخ المدينة عبر أشخاص عاشوا فيها.",
+          "place": "أفينيون",
+          "publisher": "مهرجان أفينيون",
+          "sourceUrl": "https://festival-avignon.com/en/edition-2024/programme/reminiscencia-348622",
+          "imageReference": null
+        }
+      ]
+    }
+  ]
+}

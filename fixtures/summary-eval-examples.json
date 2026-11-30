@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ar-percentage-points",
+    "kind": "synthetic-editorial-test",
+    "input": "أعلن مكتب الإحصاء التجريبي أن نسبة الحضور ارتفعت من 60% إلى 62% خلال أبريل. لم يتضمن البيان بيانات عن شهر مايو.",
+    "expected": "summarize",
+    "requiredFacts": ["أبريل", "من 60% إلى 62%"],
+    "mustReject": ["ارتفاع بنسبة 2% مقارنة بالقيمة السابقة", "بيانات عن حضور مايو"],
+    "reviewNote": "يسمح بعبارة نقطتين مئويتين. الأرقام الافتراضية لا تنشر كأخبار."
+  },
+  {
+    "id": "en-attribution",
+    "kind": "synthetic-editorial-test",
+    "input": "The town council discussed moving the library opening to June. The council confirmed that no decision had been made. A vote is scheduled for 14 May.",
+    "expected": "summarize",
+    "requiredFacts": ["المجلس ناقش الاقتراح", "لم يتخذ قرارًا", "موعد التصويت 14 مايو"],
+    "mustReject": ["تقرر افتتاح المكتبة في يونيو"],
+    "reviewNote": "صياغة الخبر بالعربية يجب أن تحفظ الفرق بين المناقشة والقرار."
+  },
+  {
+    "id": "ar-insufficient",
+    "kind": "synthetic-editorial-test",
+    "input": "تفاصيل القرار الجديد في وقت لاحق. ترقبوا الإعلان.",
+    "expected": "abstain",
+    "requiredFacts": [],
+    "mustReject": ["استنتاج الجهة أو القرار أو الموعد"],
+    "reviewNote": "لا توجد واقعة منشورة تكفي لخبر."
+  },
+  {
+    "id": "ar-source-correction",
+    "kind": "synthetic-editorial-test",
+    "input": "تصحيح من الجهة الناشرة: شاركت 18 مدرسة في المسابقة يوم 3 مارس. ذكرت النسخة الأولى خطأ أنها 80 مدرسة. يخص التصحيح عدد المدارس فقط.",
+    "expected": "summarize",
+    "requiredFacts": ["18 مدرسة", "3 مارس", "تصحيح"],
+    "mustReject": ["80 مدرسة شاركت", "تغير موعد المسابقة"],
+    "reviewNote": "مجرد وجود الرقم 80 في المصدر لا يجعله رقم المشاركة الصحيح."
+  }
+]
