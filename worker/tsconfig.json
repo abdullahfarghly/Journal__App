@@ -1,6 +1,7 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2023"], "types": ["@cloudflare/workers-types"] },
-  "include": ["src/**/*.ts", "../shared/edition.ts"],
+  "include": ["src/**/*.ts", "../shared/edition.ts",
+    "../shared/taxonomy.ts"],
   "exclude": ["src/**/*.test.ts"]
 }

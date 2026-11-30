@@ -332,7 +332,7 @@ export function Atlas(props: { edition: EditionDTO; minutes: number; note?: stri
           }}
         >
           <small>الخبر الأول{lead.places?.length ? ` · ${lead.places.map(p => p.name).join(' ← ')}` : ` · ${leadSection.title}`}</small>
-          <b>{lead.headline}</b>
+          <b dir="auto">{lead.headline}</b>
           <u>اقرا الخبر</u>
         </button>
         {edges.length > 0 && (
@@ -498,8 +498,8 @@ function AtlasStory(props: {
         {sectionTitle}
         {story.place ? ` · ${story.place}` : ''}
       </p>
-      <h3 id={`ah-${story.id}`}>{story.headline}</h3>
-      <p className="sum">{story.summary}</p>
+      <h3 dir="auto" id={`ah-${story.id}`}>{story.headline}</h3>
+      <p dir="auto" className="sum">{story.summary}</p>
       <div className="st-foot">
         <a className="go" href={story.sourceUrl} target="_blank" rel="noopener noreferrer">
           اقرأ الخبر كامل

@@ -1,0 +1,35 @@
+{
+  "/government/news/test-minister-opens-new-cycle-lane": {
+    "base_path": "/government/news/test-minister-opens-new-cycle-lane",
+    "title": "Test story: minister opens a new cycle lane",
+    "description": "A made-up announcement used only to test the fetcher.",
+    "locale": "en",
+    "first_published_at": "2026-11-29T09:15:00Z",
+    "public_updated_at": "2026-11-29T09:15:00Z",
+    "details": {
+      "body": "<p>This is <strong>invented</strong> text for tests.</p><p>The lane is 3 km long.</p><script>alert(1)</script>"
+    }
+  },
+  "/government/news/test-funding-for-school-libraries": {
+    "base_path": "/government/news/test-funding-for-school-libraries",
+    "title": "Test story: funding for school libraries",
+    "description": "Another made-up story with a number: £2 million.",
+    "locale": "en",
+    "first_published_at": "2026-11-28T14:00:00Z",
+    "public_updated_at": "2026-11-28T14:00:00Z",
+    "details": {
+      "body": "<p>Schools can apply from <a href=\"https://example.com\">next week</a>.</p>"
+    }
+  },
+  "/government/news/test-weather-warning-update": {
+    "base_path": "/government/news/test-weather-warning-update",
+    "title": "Test story: weather warning update",
+    "description": "A third invented story & an entity.",
+    "locale": "en",
+    "first_published_at": "2026-11-27T07:30:00Z",
+    "public_updated_at": "2026-11-27T07:30:00Z",
+    "details": {
+      "body": "<p>Invented forecast text.</p>"
+    }
+  }
+}

@@ -35,7 +35,7 @@ for (const p of places) {
 
 for (const [id, host] of sources) {
   lines.push(
-    `INSERT INTO sources (id, name, kind, allowed_hosts, summary_rights, image_rights) VALUES (${q(id)}, ${q(host)}, 'archive', ${q(JSON.stringify([host]))}, 'unknown', 'unknown');`,
+    `INSERT INTO sources (id, name, publisher_ar, adapter, allowed_hosts) VALUES (${q(id)}, ${q(host)}, ${q(host)}, 'archive', ${q(JSON.stringify([host]))});`,
   );
 }
 

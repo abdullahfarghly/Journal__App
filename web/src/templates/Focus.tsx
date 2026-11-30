@@ -127,10 +127,10 @@ function FocusCard(props: { story: StoryDTO; sectionTitle: string; headingId?: s
           <span className="focus-section">— {props.sectionTitle}</span>
           {story.place && <span className="focus-place">{story.place}</span>}
         </p>
-        <h3 className="focus-head" id={props.headingId ?? `fh-${story.id}`} tabIndex={-1}>
+        <h3 dir="auto" className="focus-head" id={props.headingId ?? `fh-${story.id}`} tabIndex={-1}>
           {story.headline}
         </h3>
-        <p className="focus-summary">{story.summary}</p>
+        <p dir="auto" className="focus-summary">{story.summary}</p>
         <p className="focus-source">
           <a className="focus-publisher" href={story.sourceUrl} target="_blank" rel="noopener noreferrer">
             اقرأ الخبر كامل<span className="sr-only"> عند {story.publisher} (صفحة جديدة)</span>
