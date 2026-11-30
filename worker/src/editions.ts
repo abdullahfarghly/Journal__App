@@ -1,0 +1,119 @@
+import { parseEdition, type EditionDTO, type EditionStatus } from '../../shared/edition.ts';
+
+/** What the database gives us for one edition: a header row plus its items in order. */
+export interface EditionRow {
+  id: string;
+  local_date: string;
+  timezone: string;
+  status: string;
+}
+
+export interface ItemRow {
+  topic_id: string;
+  topic_title: string;
+  topic_position: number;
+  position: number;
+  is_lead: number;
+  brief_id: string;
+  article_id: string;
+  headline: string;
+  summary: string;
+  canonical_url: string;
+  publisher: string;
+  place: string | null;
+  region: string | null;
+  published_at: string | null;
+}
+
+export interface EditionRepo {
+  latestId(market: string): Promise<string | null>;
+  load(id: string): Promise<{ edition: EditionRow; items: ItemRow[] } | null>;
+}
+
+/** Shapes SQL rows into the Edition contract, then validates it before it leaves the server. */
+export function rowsToEdition(edition: EditionRow, items: ItemRow[]): EditionDTO {
+  const sorted = [...items].sort((a, b) => a.topic_position - b.topic_position || a.position - b.position);
+  const sections: EditionDTO['sections'] = [];
+  for (const item of sorted) {
+    let section = sections.find(s => s.id === item.topic_id);
+    if (!section) {
+      section = { id: item.topic_id, title: item.topic_title, leadId: '', stories: [] };
+      sections.push(section);
+    }
+    const storyId = item.article_id;
+    if (item.is_lead) section.leadId = storyId;
+    section.stories.push({
+      id: storyId,
+      headline: item.headline,
+      summary: item.summary,
+      sourceUrl: item.canonical_url,
+      publisher: item.publisher,
+      ...(item.place ? { place: item.place } : {}),
+      ...(item.region ? { region: item.region as 'eg' | 'me' | 'world' } : {}),
+      ...(item.published_at ? { publishedAt: item.published_at } : {}),
+    });
+  }
+  for (const section of sections) if (!section.leadId) section.leadId = section.stories[0]?.id ?? '';
+
+  const result = parseEdition({
+    id: edition.id,
+    date: edition.local_date,
+    timezone: edition.timezone,
+    status: edition.status as EditionStatus,
+    sections,
+  });
+  if (!result.ok) throw new Error(`Edition ${edition.id} failed validation: ${result.problems.join('; ')}`);
+  return result.edition;
+}
+
+/** The small part of D1 we use. Cloudflare's D1Database fits this shape. */
+export interface SqlDb {
+  prepare(sql: string): {
+    bind(...values: unknown[]): {
+      first<T>(): Promise<T | null>;
+      all<T>(): Promise<{ results: T[] }>;
+    };
+  };
+}
+
+/** D1 implementation. Only published editions with ok briefs are ever returned. */
+export function d1EditionRepo(db: SqlDb): EditionRepo {
+  return {
+    async latestId(market) {
+      const row = await db
+        .prepare(
+          `SELECT id FROM editions
+           WHERE market = ?1 AND published_at IS NOT NULL AND status IN ('archive', 'complete', 'partial')
+           ORDER BY local_date DESC, revision DESC LIMIT 1`,
+        )
+        .bind(market)
+        .first<{ id: string }>();
+      return row?.id ?? null;
+    },
+    async load(id) {
+      const edition = await db
+        .prepare(
+          `SELECT id, local_date, timezone, status FROM editions
+           WHERE id = ?1 AND published_at IS NOT NULL AND status IN ('archive', 'complete', 'partial')`,
+        )
+        .bind(id)
+        .first<EditionRow>();
+      if (!edition) return null;
+      const { results } = await db
+        .prepare(
+          `SELECT ei.topic_id, t.title_ar AS topic_title, s.position * 1000 + t.position AS topic_position,
+                  ei.position, ei.is_lead, b.id AS brief_id, a.id AS article_id, b.headline, b.summary,
+                  a.canonical_url, a.publisher, a.place, a.region, a.published_at
+           FROM edition_items ei
+           JOIN topics t ON t.id = ei.topic_id
+           JOIN sections s ON s.id = t.section_id
+           JOIN briefs b ON b.id = ei.brief_id AND b.status = 'ok'
+           JOIN articles a ON a.id = b.article_id
+           WHERE ei.edition_id = ?1`,
+        )
+        .bind(id)
+        .all<ItemRow>();
+      return { edition, items: results };
+    },
+  };
+}

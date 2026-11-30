@@ -1,0 +1,21 @@
+{
+  // One Worker serves the API (/api/*) and the reader app (web/dist) on the same address.
+  "name": "morning-journal",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "morning-journal",
+      // Placeholder for local development only. Replaced when we create the real database (stage 5).
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}
