@@ -4,6 +4,22 @@
 export type EditionStatus = 'archive' | 'complete' | 'partial';
 export type Region = 'eg' | 'me' | 'world';
 
+export interface CreditDTO {
+  text: string;
+  href: string;
+}
+
+export interface ImageDTO {
+  /** An https URL, or a photo we host ourselves under /photos/. */
+  src: string;
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
+  /** Photographer and licence links. An image is never shown without at least one. */
+  credits: CreditDTO[];
+}
+
 export interface StoryDTO {
   id: string;
   headline: string;
@@ -14,6 +30,7 @@ export interface StoryDTO {
   region?: Region;
   /** ISO date-time from the source. Missing means unknown: never guessed. */
   publishedAt?: string;
+  image?: ImageDTO;
 }
 
 export interface SectionDTO {
@@ -53,6 +70,13 @@ export function isSafeHttpsUrl(value: unknown): value is string {
   } catch {
     return false;
   }
+}
+
+const LOCAL_PHOTO = /^\/photos\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/;
+
+/** Image sources: https anywhere, or our own /photos/ folder. */
+export function isSafeImageSrc(value: unknown): value is string {
+  return (typeof value === 'string' && LOCAL_PHOTO.test(value)) || isSafeHttpsUrl(value);
 }
 
 /**
@@ -119,6 +143,10 @@ export function parseEdition(input: unknown): ParseResult {
             if (Number.isNaN(Date.parse(publishedAt))) problems.push(`${sw}.publishedAt: not a date`);
             else story.publishedAt = publishedAt;
           }
+          if (rawStory.image !== undefined && rawStory.image !== null) {
+            const image = parseImage(rawStory.image, `${sw}.image`, problems);
+            if (image) story.image = image;
+          }
           if (story.id && seenStories.has(story.id)) problems.push(`${sw}.id: duplicate ${story.id}`);
           seenStories.add(story.id);
           stories.push(story);
@@ -139,4 +167,38 @@ export function parseEdition(input: unknown): ParseResult {
 
   if (problems.length) return { ok: false, problems };
   return { ok: true, edition: { id, date, timezone, status: status as EditionStatus, sections } };
+}
+
+function parseImage(raw: unknown, where: string, problems: string[]): ImageDTO | null {
+  if (!isObj(raw)) {
+    problems.push(`${where}: not an object`);
+    return null;
+  }
+  const before = problems.length;
+  if (!isSafeImageSrc(raw.src)) problems.push(`${where}.src: must be https or /photos/`);
+  if (typeof raw.alt !== 'string' || !raw.alt.trim() || raw.alt.length > MAX_TEXT) problems.push(`${where}.alt: required`);
+  const size = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 10000;
+  if (!size(raw.width) || !size(raw.height)) problems.push(`${where}: width and height required`);
+  const credits: CreditDTO[] = [];
+  if (Array.isArray(raw.credits)) {
+    for (const c of raw.credits) {
+      if (isObj(c) && typeof c.text === 'string' && c.text.trim() && c.text.length <= 300 && isSafeHttpsUrl(c.href)) {
+        credits.push({ text: c.text, href: c.href });
+      } else problems.push(`${where}.credits: each needs text and an https link`);
+    }
+  }
+  if (!credits.length) problems.push(`${where}.credits: at least one credit required`);
+  if (raw.caption !== undefined && (typeof raw.caption !== 'string' || raw.caption.length > MAX_TEXT)) {
+    problems.push(`${where}.caption: invalid text`);
+  }
+  if (problems.length > before) return null;
+  const image: ImageDTO = {
+    src: raw.src as string,
+    alt: raw.alt as string,
+    width: raw.width as number,
+    height: raw.height as number,
+    credits,
+  };
+  if (typeof raw.caption === 'string' && raw.caption.trim()) image.caption = raw.caption;
+  return image;
 }

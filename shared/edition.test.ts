@@ -65,3 +65,24 @@ test('unknown fields are dropped and every problem is listed', () => {
   assert.equal(result.ok, false);
   if (!result.ok) assert.equal(result.problems.length, 3);
 });
+
+test('images need a safe source and a credit', () => {
+  const photo = { src: '/photos/politics-1.jpg', alt: 'وصف', width: 1200, height: 800, credits: [{ text: 'مصور', href: 'https://example.com' }] };
+  const ok: any = archiveEdition();
+  ok.sections[0].stories[0].image = photo;
+  const good = parseEdition(ok);
+  assert.ok(good.ok);
+  assert.equal(good.edition.sections[0]!.stories[0]!.image?.src, '/photos/politics-1.jpg');
+
+  for (const bad of [
+    { ...photo, src: '/photos/../secret.jpg' },
+    { ...photo, src: 'javascript:alert(1)' },
+    { ...photo, credits: [] },
+    { ...photo, credits: [{ text: 'x', href: 'http://insecure' }] },
+    { ...photo, alt: '' },
+  ]) {
+    const e: any = archiveEdition();
+    e.sections[0].stories[0].image = bad;
+    assert.equal(parseEdition(e).ok, false, JSON.stringify(bad));
+  }
+});

@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
 const fixture = JSON.parse(await readFile(new URL('fixtures/archive-edition.json', root), 'utf8'));
 if (fixture.kind !== 'design-fixture') throw new Error('Unexpected fixture kind');
+const { photos } = JSON.parse(await readFile(new URL('fixtures/archive-photos.json', root), 'utf8'));
 
 const q = value => (value === undefined || value === null ? 'NULL' : `'${String(value).replaceAll("'", "''")}'`);
 const now = new Date().toISOString();
@@ -39,6 +40,11 @@ for (const section of fixture.sections) {
     lines.push(
       `INSERT INTO articles (id, source_id, canonical_url, title, publisher, place, region, published_at, fetched_at, topic_id) VALUES (${q(story.id)}, ${q(sourceId)}, ${q(story.sourceUrl)}, ${q(story.headline)}, ${q(story.publisher)}, ${q(story.place)}, ${q(story.region)}, NULL, ${q(now)}, ${q(section.id)});`,
       `INSERT INTO briefs (id, article_id, prompt_version, model, status, headline, summary, created_at) VALUES (${q(`brief-${story.id}`)}, ${q(story.id)}, 'archive', 'archive-fixture', 'ok', ${q(story.headline)}, ${q(story.summary)}, ${q(now)});`,
+      ...(photos[story.id]
+        ? [
+            `INSERT INTO article_images (article_id, src, alt, caption, width, height, credits_json, rights) VALUES (${q(story.id)}, ${q(photos[story.id].src)}, ${q(photos[story.id].alt)}, ${q(photos[story.id].caption)}, ${photos[story.id].width}, ${photos[story.id].height}, ${q(JSON.stringify(photos[story.id].credits))}, 'allowed');`,
+          ]
+        : []),
       `INSERT INTO edition_items (edition_id, topic_id, position, brief_id, is_lead) VALUES (${q(editionId)}, ${q(section.id)}, ${position}, ${q(`brief-${story.id}`)}, ${story.id === section.leadId ? 1 : 0});`,
     );
   });
