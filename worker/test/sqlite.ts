@@ -16,10 +16,11 @@ export function memoryDb(): SqlDb & { raw: DatabaseSync; failOn: { pattern: RegE
     raw,
     failOn,
     async batch(statements) {
+      // Like D1: the whole batch runs in one go, so no other caller can slip in between its statements.
       raw.exec('BEGIN');
       try {
         const out: unknown[] = [];
-        for (const s of statements) out.push(await s.run());
+        for (const s of statements) out.push((s as unknown as { runSync: () => unknown }).runSync());
         raw.exec('COMMIT');
         return out;
       } catch (e) {
@@ -32,14 +33,16 @@ export function memoryDb(): SqlDb & { raw: DatabaseSync; failOn: { pattern: RegE
       return {
         bind(...values: unknown[]) {
           const args = values as never[];
+          const runSync = () => {
+            // Lets a test make one statement fail, to prove a half-written edition never appears.
+            if (failOn.pattern?.test(sql)) throw new Error('simulated failure');
+            return stmt.run(...args);
+          };
           return {
             first: async <T>() => (stmt.get(...args) as T | undefined) ?? null,
             all: async <T>() => ({ results: stmt.all(...args) as T[] }),
-            run: async () => {
-              // Lets a test make one statement fail, to prove a half-written edition never appears.
-              if (failOn.pattern?.test(sql)) throw new Error('simulated failure');
-              return stmt.run(...args);
-            },
+            run: async () => runSync(),
+            runSync,
           };
         },
       };

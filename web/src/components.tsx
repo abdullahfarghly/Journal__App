@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { NotifyPanel } from './Notify.tsx';
 import type { EditionDTO, ImageDTO, StoryDTO } from '../../shared/edition.ts';
 
 export const ar = (n: number) => n.toLocaleString('ar-EG');
@@ -115,6 +116,7 @@ export function EndCard(props: { count: number; onAgain: () => void; onSettings:
           غيّر اختياراتك
         </button>
       </p>
+      <NotifyPanel />
     </section>
   );
 }

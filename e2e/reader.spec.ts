@@ -308,3 +308,89 @@ test.describe('with the service worker', () => {
     await context.setOffline(false);
   });
 });
+
+// Stage 6: the optional daily reminder. The browser's push parts are stubbed: no real push service is called.
+const fakePush = (page: Page, permission: 'granted' | 'denied' | 'default' = 'granted') =>
+  page.addInitScript(answer => {
+    let state = 'default';
+    Object.defineProperty(Notification, 'permission', { get: () => state });
+    Notification.requestPermission = async () => (state = answer) as NotificationPermission;
+    let sub: unknown = null;
+    const fake = {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-device',
+      toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-device', keys: { p256dh: 'BP' + 'A'.repeat(85), auth: 'B'.repeat(22) } }),
+      unsubscribe: async () => ((sub = null), true),
+    };
+    const reg = { pushManager: { getSubscription: async () => sub, subscribe: async () => (sub = fake) } };
+    Object.defineProperty(navigator.serviceWorker, 'ready', { value: Promise.resolve(reg) });
+    navigator.serviceWorker.getRegistration = async () => reg as unknown as ServiceWorkerRegistration;
+  }, permission);
+
+test('the first visit never asks about notifications', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'اعمل جورنالك مرة واحدة' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'تفكير الصبح' })).toHaveCount(0);
+});
+
+test('reminder: asks only on a press, saves the chosen time, and can be stopped', async ({ page }) => {
+  await withPrefs(page, { template: 'files', topics: null, minutes: 20 });
+  await fakePush(page);
+  await page.route('**/api/push/config', route => route.fulfill({ json: { publicKey: 'BP' + 'A'.repeat(85), defaultTime: '10:00' } }));
+  const sent: { method: string; body: any; auth: string | null }[] = [];
+  await page.route('**/api/push/subscriptions**', async route => {
+    const r = route.request();
+    sent.push({ method: r.method(), body: r.postDataJSON(), auth: r.headers()['authorization'] ?? null });
+    if (r.method() === 'POST') return route.fulfill({ status: 201, json: { id: 'A'.repeat(22), manageKey: 'K'.repeat(43), time: r.postDataJSON().time, timezone: 'Africa/Cairo' } });
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto('/?settings=1');
+  const panel = page.locator('section.notify');
+  await expect(panel.getByRole('heading', { name: 'تفكير الصبح' })).toBeVisible();
+  expect(await page.evaluate(() => Notification.permission)).toBe('default');
+  await panel.getByLabel('المعاد').selectOption('10:30');
+  await panel.getByRole('button', { name: 'فكّرني كل يوم' }).click();
+  await expect(panel).toContainText('هنفكّرك كل يوم ١٠:٣٠ الصبح');
+  expect(sent[0]).toMatchObject({ method: 'POST', body: { endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-device', time: '10:30' } });
+  expect(sent[0]!.body.keys.auth).toBe('B'.repeat(22));
+  await noSideScroll(page);
+
+  await panel.getByRole('button', { name: 'وقّف الإشعارات' }).click();
+  await expect(panel).toContainText('وقّفنا الإشعارات');
+  expect(sent.at(-1)).toMatchObject({ method: 'DELETE', auth: `Bearer ${'K'.repeat(43)}` });
+  await expect(panel.getByRole('button', { name: 'فكّرني كل يوم' })).toBeVisible();
+});
+
+test('reminder refused in the browser: reading goes on, with a plain note', async ({ page }) => {
+  await withPrefs(page, { template: 'files', topics: null, minutes: 20 });
+  await fakePush(page, 'denied');
+  await page.route('**/api/push/config', route => route.fulfill({ json: { publicKey: 'BP' + 'A'.repeat(85) } }));
+  await page.goto('/?settings=1');
+  await page.getByRole('button', { name: 'فكّرني كل يوم' }).click();
+  await expect(page.locator('section.notify')).toContainText('تقدر تقرا من غير إشعارات');
+});
+
+test('reminder when the server has no notification keys yet says so', async ({ page }) => {
+  await withPrefs(page, { template: 'files', topics: null, minutes: 20 });
+  await fakePush(page, 'default'); // headless Chromium starts with notifications blocked
+  await page.goto('/?settings=1');
+  await expect(page.locator('section.notify')).toContainText('الإشعارات لسه مش متفعّلة على السيرفر');
+});
+
+test.describe('on an iPhone in Safari (not added to the home screen)', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' });
+  test('the reminder explains how to add the app to the home screen first', async ({ page }) => {
+    await withPrefs(page, { template: 'files', topics: null, minutes: 20 });
+    await page.goto('/?settings=1');
+    const panel = page.locator('section.notify');
+    await expect(panel).toContainText('إضافة إلى الشاشة الرئيسية');
+    await expect(panel.getByRole('button', { name: 'فكّرني كل يوم' })).toHaveCount(0);
+  });
+});
+
+test('the notification link opens that exact edition; an unknown one says so', async ({ page }) => {
+  await withPrefs(page, { template: 'files', topics: null, minutes: 20 });
+  await page.goto('/edition/eg-2024-07-15-archive');
+  await expect(page.getByRole('heading', { name: 'ملفّات الأقسام' })).toBeVisible();
+  await page.goto('/edition/eg-2099-01-01-r1');
+  await expect(page.getByRole('alert')).toContainText('العدد ده مش موجود');
+});

@@ -1,6 +1,6 @@
 // Morning Journal service worker: the reader opens offline on the last edition it read.
 // Caches: the app shell and its files, and recent editions. Never device subscriptions or any other API.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `mj-shell-${VERSION}`;
 const FILES = `mj-files-${VERSION}`;
 const EDITIONS = 'mj-editions';
@@ -92,4 +92,61 @@ async function trim(cacheName, keep) {
   // "latest" is always kept; older edition ids beyond `keep` are dropped, oldest first.
   const ids = keys.filter(k => !new URL(k.url).pathname.endsWith('/latest'));
   for (const k of ids.slice(0, Math.max(0, ids.length - keep))) await cache.delete(k);
+}
+
+// ── The 10 o'clock notification ─────────────────────────────────────────────
+// The payload is data from our server; it is still checked before it is shown.
+self.addEventListener('push', event => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const text = (v, max, fallback) => (typeof v === 'string' && v.trim() ? v.slice(0, max) : fallback);
+  const url = typeof data.url === 'string' && /^\/edition\/[a-z0-9-]{1,64}$/.test(data.url) ? data.url : '/';
+  const tag = typeof data.tag === 'string' && /^mj-\d{4}-\d{2}-\d{2}$/.test(data.tag) ? data.tag : 'mj-today';
+  const seen = typeof data.seen === 'string' && /^[A-Za-z0-9_-]{22}$/.test(data.seen) ? data.seen : null;
+  event.waitUntil(
+    Promise.all([
+      // Same tag = a repeat replaces the earlier one instead of showing twice.
+      self.registration.showNotification(text(data.title, 60, 'جورنال الصبح'), {
+        body: text(data.body, 160, 'عدد النهارده جاهز.'),
+        tag,
+        lang: 'ar',
+        dir: 'rtl',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        data: { url, seen },
+      }),
+      seen ? report(seen, 'shown') : null,
+      // Keep a copy now, so the edition opens even if the phone is offline when it is tapped.
+      url !== '/' ? editionFirstNetwork(new Request(`/api/editions/${url.slice('/edition/'.length)}`)).catch(() => null) : null,
+    ]),
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const { url = '/', seen = null } = event.notification.data || {};
+  event.waitUntil(
+    (async () => {
+      if (seen) report(seen, 'opened');
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const w of wins) {
+        if (new URL(w.url).origin === self.location.origin && 'focus' in w) {
+          await w.focus();
+          if ('navigate' in w) await w.navigate(url).catch(() => null);
+          return;
+        }
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
+});
+
+// "Shown" and "opened" carry a random token only, so we can tell "the push service accepted it" from
+// "the phone showed it" without knowing who the reader is.
+function report(token, event) {
+  return fetch('/api/push/seen', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, event }) }).catch(() => null);
 }
