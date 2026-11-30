@@ -27,3 +27,5 @@ export function localMidnightUtc(date: string, timeZone = 'Africa/Cairo'): Date 
 
 export const FETCH_AT = 5 * 60 + 30; // 05:30 Cairo
 export const PUBLISH_AT = 9 * 60 + 30; // 09:30 Cairo, before the 10:00 notification
+/** After noon a late edition is not published that day: readers keep yesterday's with a clear note. */
+export const PUBLISH_UNTIL = 12 * 60;

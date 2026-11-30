@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { SectionDTO } from '../../shared/edition.ts';
 import { ar } from './components.tsx';
+import { NotifyPanel } from './Notify.tsx';
 import { STORIES_FOR } from './lib/budget.ts';
 import { DEFAULT_PREFS, MINUTES, READY_TEMPLATES, TEMPLATES, type Minutes, type Prefs, type TemplateId } from './lib/prefs.ts';
 
@@ -121,6 +122,8 @@ export function Welcome(props: { sections: SectionDTO[]; current: Prefs | null; 
         </p>
         <p className="welcome-privacy">اختياراتك متخزنة على جهازك بس، ومش بتتبعت لأي حد.</p>
       </form>
+      {/* Not on the first visit: the first edition is read without being asked for anything. */}
+      {!first && <NotifyPanel />}
     </main>
   );
 }

@@ -286,3 +286,16 @@ body:has(.t-focus) { background: #10151f; }
 .correction strong { font-weight: 700; }
 .edition-notice { margin: 0; padding: 8px 16px; background: #f1ead9; color: #201f1c; font-size: 14px; line-height: 1.6; text-align: center; }
 .edition-notice.offline { background: #e6ecf2; }
+
+/* Stage 6: the optional daily reminder. */
+.notify { margin-top: 24px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; text-align: start; display: grid; gap: 10px; }
+.notify h2 { font: 700 20px/1.4 var(--ser); margin: 0; }
+.notify p { margin: 0; }
+.notify-steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; }
+.notify-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.notify select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+.notify button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.notify button.primary { background: var(--ink, #201f1c); color: var(--paper, #faf8f1); border-color: transparent; }
+.notify button:disabled { opacity: .6; cursor: default; }
+.notify-message { color: var(--accent); }
+.t-focus .notify { border-color: var(--night-line); }

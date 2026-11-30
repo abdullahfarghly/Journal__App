@@ -1,5 +1,6 @@
 import type { EditionRepo } from './editions.ts';
 import { rowsToEdition } from './editions.ts';
+import { handlePushApi, type PushApiEnv } from './push/api.ts';
 
 const MARKETS = new Set(['eg']);
 const EDITION_ID = /^[a-z0-9-]{1,64}$/;
@@ -16,9 +17,13 @@ function json(body: unknown, status = 200, cache = 'no-store'): Response {
 
 const fail = (status: number, code: string, message: string) => json({ error: { code, message } }, status);
 
-/** All /api routes. Read-only in stage 1; no route here can call a model or write data. */
-export async function handleApi(request: Request, repo: EditionRepo): Promise<Response> {
+/** All /api routes. Editions are read-only; only /api/push writes (a browser's own subscription). No route calls a model. */
+export async function handleApi(request: Request, repo: EditionRepo, push?: PushApiEnv): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/api/push/')) {
+    if (!push) return fail(404, 'push_off', 'Notifications are not set up on this server yet.');
+    return handlePushApi(request, url, push);
+  }
   if (request.method !== 'GET') return fail(405, 'method_not_allowed', 'Only GET is supported here.');
 
   if (url.pathname === '/api/health') return json({ ok: true });
