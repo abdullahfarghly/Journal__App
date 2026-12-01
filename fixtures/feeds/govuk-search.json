@@ -4,19 +4,41 @@
       "title": "Test story: minister opens a new cycle lane",
       "description": "A made-up announcement used only to test the fetcher.",
       "link": "/government/news/test-minister-opens-new-cycle-lane",
-      "public_timestamp": "2026-11-29T09:15:00Z"
+      "public_timestamp": "2026-11-29T09:15:00Z",
+      "organisations": [
+        {
+          "slug": "department-for-transport",
+          "title": "Department for Transport"
+        }
+      ]
     },
     {
       "title": "Test story: funding for school libraries",
       "description": "Another made-up story with a number: £2 million.",
       "link": "/government/news/test-funding-for-school-libraries",
-      "public_timestamp": "2026-11-28T14:00:00Z"
+      "public_timestamp": "2026-11-28T14:00:00Z",
+      "organisations": [
+        {
+          "slug": "department-for-education",
+          "title": "Department for Education"
+        }
+      ]
     },
     {
       "title": "Test story: weather warning update",
       "description": "A third invented story &amp; an entity.",
       "link": "/government/news/test-weather-warning-update",
-      "public_timestamp": "2026-11-27T07:30:00Z"
+      "public_timestamp": "2026-11-27T07:30:00Z",
+      "organisations": [
+        {
+          "slug": "met-office",
+          "title": "Met Office"
+        },
+        {
+          "slug": "department-for-environment-food-rural-affairs",
+          "title": "Defra"
+        }
+      ]
     }
   ],
   "total": 3,

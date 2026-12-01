@@ -43,7 +43,9 @@ test('fetching twice stores each story once; the second run sees them unchanged'
   assert.equal(row.published_at, '2026-11-29T09:15:00.000Z');
   assert.equal(row.published_at_source, 'govuk:first_published_at');
   assert.equal(row.published_precision, 'datetime');
-  assert.equal(row.topic_id, 'world-politics');
+  assert.equal(row.topic_id, 'world-politics', 'Department for Transport is not in the table: source default');
+  const topics = db.raw.prepare(`SELECT topic_id FROM articles ORDER BY topic_id`).all().map(r => r.topic_id);
+  assert.deepEqual(topics, ['climate', 'education', 'world-politics'], 'filed by publishing organisation');
   assert.match(row.raw_text!, /invented text for tests\.\nThe lane is 3 km long\./);
   assert.equal(row.raw_text!.includes('alert'), false, 'scripts never stored');
   assert.equal(row.raw_expires_at, '2026-12-02T05:30:00.000Z', 'kept 2 days, as the registry allows');

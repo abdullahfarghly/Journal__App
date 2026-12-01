@@ -5,6 +5,7 @@ import { ADAPTERS, type Candidate } from './adapters.ts';
 import { REGISTRY, validateSource, type SourceConfig } from './registry.ts';
 import { DEFAULT_LIMITS, FetchError, safeFetch, type FetchLike, type FetchLimits } from './safe-fetch.ts';
 import { sha256Hex } from './text.ts';
+import { TOPIC_IDS } from '../../../shared/taxonomy.ts';
 
 export interface IngestOptions {
   db: SqlDb;
@@ -155,7 +156,7 @@ async function upsertArticle(db: SqlDb, source: SourceConfig, c: Candidate, iso:
       .bind(
         id, source.id, c.url, c.title, source.publisherAr, source.region,
         c.published?.iso ?? null, c.publishedField, c.published?.precision ?? null,
-        c.updated, iso, source.defaultTopicId, hash, description, raw, rawExpires, c.language ?? null,
+        c.updated, iso, c.topicId && TOPIC_IDS.has(c.topicId) ? c.topicId : source.defaultTopicId, hash, description, raw, rawExpires, c.language ?? null,
       )
       .run();
     return 'created';

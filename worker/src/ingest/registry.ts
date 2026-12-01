@@ -40,7 +40,7 @@ export const REGISTRY: readonly SourceConfig[] = [
     publisherAr: 'GOV.UK',
     adapter: 'govuk',
     feedUrl:
-      'https://www.gov.uk/api/search.json?filter_content_store_document_type=news_story&order=-public_timestamp&count=20&fields=title,description,link,public_timestamp',
+      'https://www.gov.uk/api/search.json?filter_content_store_document_type=news_story&order=-public_timestamp&count=20&fields=title,description,link,public_timestamp,organisations',
     allowedHosts: ['www.gov.uk'],
     activeForFetch: true,
     allowedToProcess: true,
@@ -64,7 +64,8 @@ export const REGISTRY: readonly SourceConfig[] = [
     publisherAr: 'ناسا',
     adapter: 'rss',
     feedUrl: 'https://www.nasa.gov/news-release/feed/',
-    allowedHosts: ['www.nasa.gov'],
+    // Item links point to science.nasa.gov (feed read on 2026-12-01).
+    allowedHosts: ['www.nasa.gov', 'science.nasa.gov'],
     activeForFetch: false,
     allowedToProcess: false,
     allowedToPublishSummary: false,
@@ -76,7 +77,10 @@ export const REGISTRY: readonly SourceConfig[] = [
     licenseUrl: null,
     policyUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
     reviewedAt: null,
-    reviewNote: 'Off until a person reads NASA media and image guidelines and confirms the feed address.',
+    reviewNote:
+      'Off. 2026-12-01: the media guidelines (updated 2026-10-27) say information in AI/LLM products may not be ' +
+      'attributed directly to NASA ("according to NASA" is prohibited). Our AI summaries show the publisher, so this ' +
+      'conflicts. The owner decides; do not turn on without that.',
   },
   {
     id: 'egypt-presidency',
