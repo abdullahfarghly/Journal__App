@@ -34,5 +34,5 @@ await tick(5, 30); // fetch + summaries
 await tick(9, 30); // publish
 await tick(9, 45); // again: already published, nothing new
 console.table(db.raw.prepare(`SELECT id, status, revision, published_at IS NOT NULL AS published, coverage_json FROM editions ORDER BY id`).all());
-console.log('Only one source is switched on (GOV.UK, one section), so the pilot rule (3 stories from 2 sections) holds the edition back as "delayed".');
+console.log('GOV.UK stories are filed by the organisation that published them, so one source can fill several sections (pilot rule: 3 stories from 2 sections).');
 console.log('Publishing, corrections and repeat runs are checked in worker/src/publish/publish.test.ts (npm test).');

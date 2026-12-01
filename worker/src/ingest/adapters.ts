@@ -3,6 +3,7 @@ import { parseFeed } from './feeds.ts';
 import type { SourceConfig } from './registry.ts';
 import type { Fetched } from './safe-fetch.ts';
 import { canonicalUrl } from './url.ts';
+import { orgSlugs, topicForOrgs } from './govuk-topics.ts';
 import { clip, htmlToText, parseSourceDate, type ParsedDate } from './text.ts';
 
 export interface Candidate {
@@ -15,6 +16,8 @@ export interface Candidate {
   /** Full article text, plain. Only filled when the source allows processing. */
   body?: string;
   language?: string;
+  /** A topic the source itself points to (e.g. GOV.UK's publishing organisation). Checked against the taxonomy. */
+  topicId?: string;
 }
 
 export interface AdapterContext {
@@ -39,7 +42,7 @@ const MAX_TITLE = 300;
 const MAX_DESCRIPTION = 1200;
 export const MAX_BODY = 20_000;
 
-function candidate(ctx: AdapterContext, raw: { link: string; title: string; description: string; published?: string; publishedField?: string; updated?: string }): Candidate | null {
+function candidate(ctx: AdapterContext, raw: { link: string; title: string; description: string; published?: string; publishedField?: string; updated?: string; topicId?: string }): Candidate | null {
   const url = canonicalUrl(raw.link, ctx.source.allowedHosts);
   const title = clip(raw.title.trim(), MAX_TITLE);
   if (!url || !title) return null;
@@ -51,6 +54,7 @@ function candidate(ctx: AdapterContext, raw: { link: string; title: string; desc
     published,
     publishedField: published ? (raw.publishedField ?? null) : null,
     updated: parseSourceDate(raw.updated, ctx.now)?.iso ?? null,
+    ...(raw.topicId ? { topicId: raw.topicId } : {}),
   };
 }
 
@@ -102,6 +106,7 @@ export const govukAdapter: SourceAdapter = {
           description: htmlToText(str(o, 'description')),
           published: str(o, 'public_timestamp'),
           publishedField: 'govuk:public_timestamp',
+          topicId: topicForOrgs(orgSlugs(o.organisations)),
         };
       }),
     );
